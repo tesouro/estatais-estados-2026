@@ -245,26 +245,3 @@ ggplot(contagem) + geom_raster(aes(x = UF, y = Setor, fill = n)) +
   geom_text(aes(x = UF, y = Setor, label = n), color = "gray") +
   colorspace::scale_fill_continuous_sequential(palette = "BurgYl") +
   theme_bw()
-
-# jsonlite::write_json(raw_data, "data.json")
-# 
-# glimpse(raw_data)
-# 
-# total_empresas <- nrow(raw_data)
-# 
-# lado <- ceiling(sqrt(total_empresas))
-# 
-# prep_count_var_listada <- raw_data %>%
-#   group_by(`Listada em Bolsa`) %>%
-#   mutate(n = row_number()) %>%
-#   ungroup() %>%
-#   mutate(
-#     x = 1 + ((n-1) %% lado),
-#     y = 1 + (n %/% lado),
-#     y = y + ifelse(`Listada em Bolsa` == "NÃO", 0, lado + 5)
-#   )
-# 
-# ggplot(prep_count_var_listada) + geom_raster(aes(x = x, y = y))
-# 
-# ggplot(raw_data) + 
-#   geom_bar(aes(x = `Listada em Bolsa`))
