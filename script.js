@@ -909,7 +909,7 @@ class GraficoQdeGeneroCor {
         this.w = +this.svg.style("width").slice(0,-2);
         this.h = +this.svg.style("height").slice(0,-2);
 
-        this.margin = 15;
+        this.margin = 20;
 
         this.svg.attr("viewBox", `0 0 ${this.w} ${this.h}`);
         this.svg.attr("width", this.w);
@@ -934,6 +934,7 @@ class GraficoQdeGeneroCor {
 
         const max_pos = d3.max(this.dados, d => d.pos);
         const max_contagem = d3.max(this.dados, d => d.contagem);
+        const max_pct = d3.max(this.dados, d => (d.pos + d.contagem) / d.total);
 
         this.x = d3.scaleBand()
             .domain(cores)
@@ -944,13 +945,13 @@ class GraficoQdeGeneroCor {
         ;
 
         this.h_ = d3.scaleLinear()
-            .domain([0, 1])//max_pos + max_contagem])
-            .range([0, this.h - this.margin * 2])
+            .domain([0, max_pct])//max_pos + max_contagem])
+            .range([0, this.h - this.margin * 3])
         ;
 
         this.y = d3.scaleLinear()
-            .domain([0, 1])//max_pos + max_contagem])
-            .range([this.h - this.margin * 3, this.margin])
+            .domain([0, max_pct])//max_pos + max_contagem])
+            .range([this.h - this.margin * 2, this.margin])
         ;
 
     }
@@ -1013,6 +1014,12 @@ class GraficoQdeGeneroCor {
     atualiza_grafico() {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
+
+        //atualiza escala
+        const max_pct = d3.max(mini_data, d => (d.pos + d.contagem) / d.total);
+
+        this.y.domain([0, max_pct]);
+        this.h_.domain([0, max_pct]);
 
         console.log(mini_data);
 
