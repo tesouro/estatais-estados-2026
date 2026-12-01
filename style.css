@@ -253,15 +253,15 @@ p.texto-legendas-x {
     margin: 1rem auto;
 }
 
-.container-grafico-conta-lucro-preju span.rotulo-grafico {
+/*.container-grafico-conta-lucro-preju*/ 
+span.rotulo-grafico {
     position: absolute;
     font-size: .7em;
     text-align: center;
     color: white;
 }
 
-
-.container-grafico-conta-lucro-preju span.rotulo-grafico.escondido {
+span.rotulo-grafico.escondido {
     display: none;
 }
 
@@ -316,6 +316,11 @@ rect.feminino {
 .container-grafico-lideranca-genero p.texto-legendas-y {
     transform: translate(0, -100%);
     padding-bottom: .5em;
+}
+
+.container-grafico-lideranca-genero span.rotulo-grafico {
+    display: grid;
+    place-content: center;
 }
 
 /*BOX LISTA EMPRESAS */

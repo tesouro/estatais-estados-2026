@@ -1241,7 +1241,7 @@ class GraficoLiderancaGenero {
             .attr("width", d => this.w_(d.pct))                     
         ;
 
-        //this.adiciona_rotulos(mini_data);
+        this.adiciona_rotulos(mini_data);
 
     }
 
@@ -1251,15 +1251,14 @@ class GraficoLiderancaGenero {
             .data(mini_data)
             .join("span")
             .classed("rotulo-grafico", true)
-            .classed("escondido", d => d.qde == 0)
-            .style("left", 
-                d => (this.x(d["Dependencia"]) + this.x.bandwidth() * 0.5) + "px"
-            )
-            .style("width", (this.x.bandwidth() * 0.5) + "px" )
-            .html(d => `${d.qde}<br> (${(d.pct * 100).toFixed(1)}%)`)
+            .classed("escondido", d => d.pct == 0)
+            .style("top", d => this.y(d.categoria) + "px")  
+            .style("height", this.y.bandwidth()/2 + "px")
+            .html(d => `${(d.pct * 100).toFixed(1)}%<br> (${d.label})`)                      
             .transition()
             .duration(500)
-            .style("top", d => this.y(d.h0) + "px")
+            .style("left", d => this.x(d.pos) + "px")
+            .style("width", d => this.w_(d.pct) + "px")           
         ;
 
     }
