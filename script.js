@@ -442,6 +442,7 @@ class GraficoBarras {
         this.ufs = this.dados
             .map(d => d.UF)
             .filter( (d,i,a) => a.indexOf(d) == i)
+            .sort( (a,b) => a.localeCompare(b, 'pt-BR')) // usei sugestão copilot aqui
         ;
 
         console.log(this.setores, this.ufs);
