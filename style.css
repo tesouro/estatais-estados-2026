@@ -157,10 +157,6 @@ path.uf:hover, path.uf.ativo {
 
 /* grafico barras*/
 
-.grafico-barras {
-
-}
-
 /*
 [data-tipo-dep="DEPENDENTE"] {
     fill: var(--cor-dep);
@@ -250,7 +246,7 @@ p.texto-legendas-x {
     padding-top: .5em;
 }
 
-.wrapper-seletores-lucro-preju {
+.wrapper-seletores-graficos {
     display: flex;
     justify-content: center;
     gap: 1em;
@@ -293,6 +289,24 @@ p.texto-legendas-x {
     position: absolute;
     font-size: .7em;
     padding: 0 .5em;
+}
+
+/* grafico genero e cor */
+
+rect.masculino {
+    fill: #1fc3aa;
+}
+
+rect.feminino {
+    fill: #8624f5;
+}
+
+.key-feminino {
+    background-color: #8624f5;
+}
+
+.key-masculino {
+    background-color: #1fc3aa;
 }
 
 /*BOX LISTA EMPRESAS */
