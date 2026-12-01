@@ -320,6 +320,109 @@ completo_totais_por_genero_cor <- bind_rows(
 #(1): espalhando para poder calcular as posicoes iniciais das barras empilhadas
 #(2): pulo do gato. Ele diz ao pivot_longer() que a parte depois de _ (pos e contagem) deve virar nomes de colunas, enquanto a primeira parte (Mulheres e Homens) vira os valores de genero.
 
+### 
+
+# "Total de pessoas na coordenação / supervisão", "Total de pessoas na alta liderança", "Total de pessoas na média liderança", 
+
+dados_lideranca <- dados_diversidade_raw %>%
+  select(
+    c("UF", "Estatal", "Setor", "Mulheres brancas na alta liderança", 
+      "Mulheres pretas na alta liderança", "Mulheres pardas na alta liderança", 
+      "Mulheres amarelas na alta liderança", "Mulheres indígenas na alta liderança", 
+      "Mulheres sem informação de raça/cor na alta liderança", 
+      "Homens brancos na alta liderança", "Homens pretos na alta liderança", 
+      "Homens pardos na alta liderança", "Homens amarelos na alta liderança", 
+      "Homens indígenas na alta liderança", "Homens sem informação de raça/cor na alta liderança", 
+      "Mulheres brancas na média liderança", 
+      "Mulheres pretas na média liderança", "Mulheres pardas na média liderança", 
+      "Mulheres amarelas na média liderança", "Mulheres indígenas na média liderança", 
+      "Mulheres sem informação de raça/cor na média liderança", 
+      "Homens brancos na média liderança", "Homens pretos na média liderança", 
+      "Homens pardos na média liderança", "Homens amarelos na média liderança", 
+      "Homens indígenas na média liderança", "Homens sem informação de raça/cor na média liderança", 
+      "Mulheres brancas na coordenação / supervisão", 
+      "Mulheres pretas na coordenação / supervisão", "Mulheres pardas na coordenação / supervisão", 
+      "Mulheres amarelas na coordenação / supervisão", "Mulheres indígenas na coordenação / supervisão", 
+      "Mulheres sem informação de raça/cor na coordenação / supervisão", 
+      "Homens brancos na coordenação / supervisão", "Homens pretos na coordenação / supervisão", 
+      "Homens pardos na coordenação / supervisão", "Homens amarelos na coordenação / supervisão", 
+      "Homens indígenas na coordenação / supervisão", "Homens sem informação de raça/cor na coordenação / supervisão"
+    )
+  ) %>%
+  mutate(
+    across(
+      .cols = -c(UF, Estatal, Setor),
+      .fns = ~as.numeric(.x)
+    ),
+    Setor = str_squish(Setor) #(1)
+  ) %>%
+  pivot_longer(
+    cols = matches("liderança|coordenação / supervisão"),
+    names_to = c("genero", "raca", "categoria"),
+    names_pattern = "^(Mulheres|Homens) (.*?) na (.+)$",
+    values_to = "contagem"
+  )
+#(1) acontecia de "Setor" aparecer ora como "ABASTECIMENTO DE \r\nALIMENTOS E OUTROS \r\nINSUMOS", ora como "ABASTECIMENTO DE ALIMENTOS E OUTROS INSUMOS", o que aparentemente duplicava os registros. Squish resolve isso, substituindo \r e \n por espaços. 
+
+totais_lideranca_genero <- dados_lideranca %>%
+  group_by(UF, Setor, genero, categoria) %>%
+  summarize(
+    contagem = sum(contagem, na.rm = T)
+  ) %>%
+  ungroup()
+
+totais_lideranca_genero_todas_ufs <- totais_lideranca_genero %>%
+  mutate(UF = "Todas") %>%
+  group_by(UF, Setor, genero, categoria) %>%
+  summarize(
+    contagem = sum(contagem, na.rm = T)
+  ) %>%
+  ungroup()
+
+totais_lideranca_genero_todos_setores <- totais_lideranca_genero %>%
+  mutate(Setor = "Todos") %>%
+  group_by(UF, Setor, genero, categoria) %>%
+  summarize(
+    contagem = sum(contagem, na.rm = T)
+  ) %>%
+  ungroup()
+
+totais_lideranca_genero_todos_setores_todas_ufs <- totais_lideranca_genero %>%
+  mutate(Setor = "Todos", UF = "Todas") %>%
+  group_by(UF, Setor, genero, categoria) %>%
+  summarize(
+    contagem = sum(contagem, na.rm = T)
+  ) %>%
+  ungroup()
+
+dados_lideranca_preparados <- bind_rows(
+  totais_lideranca_genero,
+  totais_lideranca_genero_todas_ufs,
+  totais_lideranca_genero_todos_setores,
+  totais_lideranca_genero_todos_setores_todas_ufs
+) %>%
+  mutate(
+    genero = case_match(
+      genero,
+      "Mulheres" ~ "feminino",
+      "Homens" ~ "masculino"
+    )
+  )%>%
+  spread(genero, contagem) %>%
+  mutate(total = feminino + masculino, 
+         feminino_pct = feminino / total,
+         masculino_pct = masculino / total, 
+         feminino_pos = 0, 
+         masculino_pos = feminino_pct) %>%
+  rename(
+    feminino_label = feminino,
+    masculino_label = masculino) %>%
+  pivot_longer(
+    cols = contains("_"),
+    names_to = c("genero", ".value"),
+    names_sep = "_" #(2)
+  )
+
 # output ------------------------------------------------------------------
 
 output <- list(
@@ -333,10 +436,13 @@ output <- list(
   coropletico = choropleth_summaries,
   lucro_preju_setor = lucro_preju_setor,
   resultado = dados_waterfall,
-  diversidade_totais = completo_totais_por_genero_cor
+  diversidade_totais = completo_totais_por_genero_cor,
+  diversidade_lideranca = dados_lideranca_preparados
 )
 
 jsonlite::write_json(output, "dados.json")
+
+
 
 
 contagem <- data_com_posicoes %>%
