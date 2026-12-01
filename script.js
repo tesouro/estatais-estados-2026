@@ -3,7 +3,7 @@ const container_mapa = document.querySelector(".container-mapa");
 //const mapa = d3.select(".mapa");
 
 let mapa;
-let grafico_barras, grafico_qde_lucro_prej, grafico_lucro_prej_setor, grafico_cor_genero;
+let grafico_barras, grafico_qde_lucro_prej, grafico_lucro_prej_setor, grafico_cor_genero, grafico_genero_lideranca;
 let dados;
 
 fetch("dados.json").then(response => response.json()).then(data => {
@@ -34,7 +34,9 @@ fetch("dados.json").then(response => response.json()).then(data => {
 
     grafico_lucro_prej_setor = new GraficoLucroPrejuizoSetor("grafico-lucro-preju-setor", data.lucro_preju_setor);
 
-    grafico_cor_genero = new GraficoQdeGeneroCor("grafico-raca-genero", data.diversidade_totais, grafico_barras.setores, grafico_barras.ufs)
+    grafico_cor_genero = new GraficoQdeGeneroCor("grafico-raca-genero", data.diversidade_totais, grafico_barras.setores, grafico_barras.ufs);
+
+    grafico_genero_lideranca = new GraficoLiderancaGenero("grafico-lideranca-genero", data.diversidade_lideranca, grafico_barras.setores, grafico_barras.ufs);
 
     controle_aba.dataset.abaVisivel = "mapa";
 
@@ -1036,6 +1038,207 @@ class GraficoQdeGeneroCor {
             .duration(500)
             .attr("y", d => d.total == 0 ? this.y(0) : this.y(d.pos/d.total) - this.h_(d.contagem/d.total) )
             .attr("height", d => d.total == 0 ? 0 : this.h_(d.contagem/d.total))            
+        ;
+
+        //this.adiciona_rotulos(mini_data);
+
+    }
+
+    adiciona_rotulos(mini_data) {
+
+        this.container.selectAll("span.rotulo-grafico")
+            .data(mini_data)
+            .join("span")
+            .classed("rotulo-grafico", true)
+            .classed("escondido", d => d.qde == 0)
+            .style("left", 
+                d => (this.x(d["Dependencia"]) + this.x.bandwidth() * 0.5) + "px"
+            )
+            .style("width", (this.x.bandwidth() * 0.5) + "px" )
+            .html(d => `${d.qde}<br> (${(d.pct * 100).toFixed(1)}%)`)
+            .transition()
+            .duration(500)
+            .style("top", d => this.y(d.h0) + "px")
+        ;
+
+    }
+
+    popula_seletores() {
+
+        this.setores.forEach(setor => {
+
+            const new_option = document.createElement("option");
+            
+            new_option.value = setor;
+            new_option.textContent = setor;
+
+            this.seletor_setor.appendChild(new_option);
+
+        });
+
+        this.ufs.forEach(uf => {
+
+            const new_option = document.createElement("option");
+            
+            new_option.value = uf;
+            new_option.textContent = uf;
+
+            this.seletor_uf.appendChild(new_option);
+
+        });        
+
+    }
+
+    monitora_seletores() {
+
+        this.seletor_setor.addEventListener("change", e => {
+
+            this.setor_atual = e.target.value;
+            this.atualiza_grafico();
+
+        })
+
+        this.seletor_uf.addEventListener("change", e => {
+
+            this.uf_atual = e.target.value;
+            this.atualiza_grafico();
+
+        })
+
+    }
+
+}
+
+class GraficoLiderancaGenero {
+
+    constructor(ref, dados, setores, ufs) {
+
+        this.dados = dados;
+        this.setores = setores;
+        this.ufs = ufs;
+
+        this.setor_atual = "Todos";
+        this.uf_atual = "Todas";
+
+        this.svg = d3.select("." + ref);
+        this.container = d3.select(".container-" + ref);
+
+        this.seletor_setor = document.querySelector('[name="seletor-setor-liderancagenero"]');
+        this.seletor_uf = document.querySelector('[name="seletor-uf-liderancagenero"]');
+
+        this.w = +this.svg.style("width").slice(0,-2);
+        this.h = +this.svg.style("height").slice(0,-2);
+
+        this.margin = 20;
+
+        this.svg.attr("viewBox", `0 0 ${this.w} ${this.h}`);
+        this.svg.attr("width", this.w);
+        this.svg.attr("height", this.h);  
+        
+        this.monta_componentes_grafico();
+        this.monta_eixos();
+        this.atualiza_grafico();
+
+        this.popula_seletores();
+        this.monitora_seletores();
+
+    }
+
+    monta_componentes_grafico() {
+
+        this.categorias = ["coordenação / supervisão", "média liderança", "alta liderança"];
+
+        this.y = d3.scaleBand()
+            .domain(this.categorias)
+            .range([
+                this.margin * 4,
+                this.h - this.margin
+            ])
+        ;
+
+        this.w_ = d3.scaleLinear()
+            .domain([0, 1])//max_pos + max_contagem])
+            .range([0, this.w - this.margin * 3])
+        ;
+
+        this.x = d3.scaleLinear()
+            .domain([0, 1])//max_pos + max_contagem])
+            .range([this.margin, this.w - this.margin * 2])
+        ;
+
+    }
+
+    monta_eixos() {
+
+        //const data_y = [0, 0.25, 0.5, 0.75, 1];
+        //const data_x = ["DEPENDENTE", "NÃO DEPENDENTE", "TOTAL"];
+
+
+        // y
+
+        /*
+        this.svg.append("g").classed("legendas", true)
+            .selectAll("line.legenda-y")
+            .data(data_y)
+            .join("line")
+            .classed("leganda-y", true)
+            .attr("x1", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20)
+            .attr("x2", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 10)
+            .attr("y1", d => this.y(d))
+            .attr("y2", d => this.y(d))
+            .attr("stroke", "black")    
+        ;
+
+        this.container.selectAll("p.texto-legendas-y")
+            .data(this.cores)
+            .join("p")
+            .classed("texto-legendas-y", true)
+            .style("left", (this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20) + "px")
+            .style("top", d => this.y(d) + "px")
+            .text(d => (1 - d) * 100 + "%")
+        ;
+
+        // x
+
+        this.svg.append("g").classed("legendas", true)
+            .selectAll("line.legenda-x")
+            .data(data_x)
+            .join("line")
+            .classed("leganda-x", true)
+            .attr("x1", d => this.x(d) + this.x.bandwidth() * 0.75)
+            .attr("x2", d => this.x(d) + this.x.bandwidth() * 0.75)
+            .attr("y1", d => this.y(1) + 10)
+            .attr("y2", d => this.y(1) + 20)
+            .attr("stroke", "black")    
+        ;    */
+    
+
+        this.container.selectAll("p.texto-legendas-y")
+            .data(this.categorias)
+            .join("p")
+            .classed("texto-legendas-y", true)
+            .style("left", this.x(0) + "px")
+            .style("top", d => this.y(d) + "px")
+            .text(d => d)
+        ;
+
+    }
+
+    atualiza_grafico() {
+
+        const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
+
+        console.log(mini_data);
+
+        this.svg.selectAll("rect.genero-lideranca").data(mini_data).join("rect")
+            .attr("class", d => d.genero)
+            .classed("genero-lideranca", true)
+            .attr("y", d => this.y(d.categoria) )
+            .attr("height", this.y.bandwidth()/2)               
+            .transition()
+            .duration(500)
+            .attr("x", d => this.x(d.pos))
+            .attr("width", d => this.w_(d.pct))                     
         ;
 
         //this.adiciona_rotulos(mini_data);

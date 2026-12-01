@@ -363,7 +363,7 @@
 
             <div class="wrapper-grafico">
 
-                <h2>Quantidade de pessoas empregadas por raça e genero</h2>
+                <h2>Quantidade de pessoas empregadas por raça e gênero</h2>
 
                 <div class="wrapper-seletores-graficos">
                     <div class="conjunto-texto-seletor">
@@ -400,6 +400,45 @@
                 </div>
             </div>
 
+            <div class="wrapper-grafico">
+
+                <h2>Distribuição das posições de liderança por gênero</h2>
+
+                <div class="wrapper-seletores-graficos">
+                    <div class="conjunto-texto-seletor">
+                        <span class="texto-seletor">Setor</span>
+                        <select name="seletor-setor-liderancagenero" id="" class="seletor-grafico">
+                            <option value="Todos">TODOS</option>
+                        </select>
+                    </div> 
+                    <div class="conjunto-texto-seletor">
+                        <span class="texto-seletor">UF</span>
+                        <select name="seletor-uf-liderancagenero" id="" class="seletor-grafico">
+                            <option value="Todas">TODAS</option>
+                        </select>
+                    </div>
+                </div>
+
+
+
+                <div class="legenda-grafico">
+                    <div class="linha-legenda">
+                        <span class="key key-feminino"></span><span class="legenda-texto">Feminino</span>
+                    </div>
+
+                    <div class="linha-legenda">
+                        <span class="key key-masculino"></span><span class="legenda-texto">Masculino</span>
+                    </div>                    
+                </div>
+
+
+                <div class="container-grafico-lideranca-genero container-grafico">
+
+                    <svg class="grafico-lideranca-genero grafico"></svg>
+
+                </div>
+            </div>
+            
         </div>            
 
     </main>
