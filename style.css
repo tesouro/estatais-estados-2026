@@ -309,6 +309,10 @@ rect.feminino {
     background-color: #1fc3aa;
 }
 
+.container-grafico-raca-genero p.texto-legendas-x {
+    transform: translate(0,0);
+}
+
 /*BOX LISTA EMPRESAS */
 
 .container-visao-estado {

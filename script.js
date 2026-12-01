@@ -917,7 +917,7 @@ class GraficoQdeGeneroCor {
         this.svg.attr("height", this.h);  
         
         this.monta_componentes_grafico();
-        //this.monta_eixos();
+        this.monta_eixos();
         this.atualiza_grafico();
 
         this.popula_seletores();
@@ -930,6 +930,8 @@ class GraficoQdeGeneroCor {
         const cores = this.dados.map( d => d.cor).filter(
             (d, i, a) => a.indexOf(d) == i
         )
+
+        this.cores = cores;
 
         console.log(cores);
 
@@ -959,12 +961,13 @@ class GraficoQdeGeneroCor {
 
     monta_eixos() {
 
-        const data_y = [0, 0.25, 0.5, 0.75, 1];
-        const data_x = ["DEPENDENTE", "NÃO DEPENDENTE", "TOTAL"];
+        //const data_y = [0, 0.25, 0.5, 0.75, 1];
+        //const data_x = ["DEPENDENTE", "NÃO DEPENDENTE", "TOTAL"];
 
 
         // y
 
+        /*
         this.svg.append("g").classed("legendas", true)
             .selectAll("line.legenda-y")
             .data(data_y)
@@ -978,7 +981,7 @@ class GraficoQdeGeneroCor {
         ;
 
         this.container.selectAll("p.texto-legendas-y")
-            .data(data_y)
+            .data(this.cores)
             .join("p")
             .classed("texto-legendas-y", true)
             .style("left", (this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20) + "px")
@@ -998,14 +1001,14 @@ class GraficoQdeGeneroCor {
             .attr("y1", d => this.y(1) + 10)
             .attr("y2", d => this.y(1) + 20)
             .attr("stroke", "black")    
-        ;        
+        ;    */    
 
         this.container.selectAll("p.texto-legendas-x")
-            .data(data_x)
+            .data(this.cores)
             .join("p")
             .classed("texto-legendas-x", true)
-            .style("left", d => (this.x(d) + this.x.bandwidth() * 0.75) + "px")
-            .style("top", d => this.y(1) + 20 + "px")
+            .style("left", d => this.x(d) + "px")
+            .style("top", d => this.y(0) + "px")
             .text(d => d)
         ;
 
