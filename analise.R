@@ -264,24 +264,36 @@ dados_por_genero_cor <- dados_diversidade_raw %>%
 
 #calcula totais por uf e setor
 totais_por_genero_cor <- dados_por_genero_cor %>%
-  group_by(UF, Setor, genero, cor, total) %>%
-  summarize(contagem = sum(contagem, na.rm = T)) %>%
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(
+    total = sum(total, na.rm = T),
+    contagem = sum(contagem, na.rm = T)
+  ) %>%
   ungroup()
 
 totais_por_genero_cor_todas_ufs <- totais_por_genero_cor %>%
   mutate(UF = "Todas") %>%
-  group_by(UF, Setor, genero, cor, total) %>%
-  summarize(contagem = sum(contagem, na.rm = T))
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(
+    total = sum(total, na.rm = T),
+    contagem = sum(contagem, na.rm = T)
+  )
 
 totais_por_genero_cor_todos_setores <- totais_por_genero_cor %>%
   mutate(Setor = "Todos") %>%
-  group_by(UF, Setor, genero, cor, total) %>%
-  summarize(contagem = sum(contagem, na.rm = T))
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(
+    total = sum(total, na.rm = T),
+    contagem = sum(contagem, na.rm = T)
+  )
   
 totais_por_genero_cor_todos_setores_todas_ufs <- totais_por_genero_cor %>%
   mutate(Setor = "Todos", UF = "Todas") %>%
-  group_by(UF, Setor, genero, cor, total) %>%
-  summarize(contagem = sum(contagem, na.rm = T))
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(
+    total = sum(total, na.rm = T),
+    contagem = sum(contagem, na.rm = T)
+  )
 
 completo_totais_por_genero_cor <- bind_rows(
   totais_por_genero_cor,

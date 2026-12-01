@@ -944,12 +944,12 @@ class GraficoQdeGeneroCor {
         ;
 
         this.h_ = d3.scaleLinear()
-            .domain([0, max_pos + max_contagem])
+            .domain([0, 1])//max_pos + max_contagem])
             .range([0, this.h - this.margin * 2])
         ;
 
         this.y = d3.scaleLinear()
-            .domain([0, max_pos + max_contagem])
+            .domain([0, 1])//max_pos + max_contagem])
             .range([this.h - this.margin * 3, this.margin])
         ;
 
@@ -1023,8 +1023,8 @@ class GraficoQdeGeneroCor {
             .attr("width", this.x.bandwidth() * 0.5)
             .transition()
             .duration(500)
-            .attr("y", d => this.y(d.pos) - this.h_(d.contagem))
-            .attr("height", d => this.h_(d.contagem))            
+            .attr("y", d => d.total == 0 ? this.y(0) : this.y(d.pos/d.total) - this.h_(d.contagem/d.total) )
+            .attr("height", d => d.total == 0 ? 0 : this.h_(d.contagem/d.total))            
         ;
 
         //this.adiciona_rotulos(mini_data);
