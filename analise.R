@@ -218,7 +218,87 @@ dados_waterfall <- raw_data_pre2 %>%
   ungroup() %>%
   mutate(resultado = dividendos - subvencao - reforco)
   
+
+
+# diversidade -------------------------------------------------------------
+
+dados_diversidade_raw <- read_excel("dados-diversidade.xlsx")
+
+dados_por_genero_cor <- dados_diversidade_raw %>%
+  select(
+    c("UF", "Estatal", "Setor",
+    "Mulheres brancas", "Mulheres pretas", 
+    "Mulheres pardas", "Mulheres amarelas", "Mulheres indígenas", 
+    "Mulheres sem informação de raça/cor", "Homens brancos", "Homens pretos", 
+    "Homens pardos", "Homens amarelos", "Homens indígenas", "Homens sem informação de raça/cor"
+    )
+  ) %>%
+  mutate(
+    across(
+      .cols = -c(UF, Estatal, Setor),
+      .fns = ~as.numeric(.x)
+    )
+  ) %>%
+  pivot_longer(
+    cols = -c(UF, Estatal, Setor),
+    names_to = c("genero", "cor"),
+    names_pattern = "^(Mulheres|Homens) (.*)$",
+    values_to = "contagem"
+  ) %>%
+  mutate(
+    cor = case_match(
+      cor,
+      "brancas" ~ "Branca",
+      "brancos" ~ "Branca",
+      "pretas" ~ "Preta",
+      "pretos" ~ "Preta",
+      "pardas" ~ "Parda",
+      "pardos" ~ "Parda",
+      "amarelas" ~ "Amarela",
+      "amarelos" ~ "Amarela",
+      "indígenas" ~ "Indígena",
+      "sem informação de raça/cor" ~ "Sem informação"
+    )
+  )
+
+#calcula totais por uf e setor
+totais_por_genero_cor <- dados_por_genero_cor %>%
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(contagem = sum(contagem, na.rm = T)) %>%
+  ungroup()
+
+totais_por_genero_cor_todas_ufs <- totais_por_genero_cor %>%
+  mutate(UF = "Todas") %>%
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(contagem = sum(contagem, na.rm = T))
+
+totais_por_genero_cor_todos_setores <- totais_por_genero_cor %>%
+  mutate(Setor = "Todos") %>%
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(contagem = sum(contagem, na.rm = T))
   
+totais_por_genero_cor_todos_setores_todas_ufs <- totais_por_genero_cor %>%
+  mutate(Setor = "Todos", UF = "Todas") %>%
+  group_by(UF, Setor, genero, cor) %>%
+  summarize(contagem = sum(contagem, na.rm = T))
+
+completo_totais_por_genero_cor <- bind_rows(
+  totais_por_genero_cor,
+  totais_por_genero_cor_todas_ufs,
+  totais_por_genero_cor_todos_setores,
+  totais_por_genero_cor_todos_setores_todas_ufs
+) %>%
+  spread(genero, contagem) %>% #(1)
+  mutate(Homens_pos = Mulheres, Mulheres_pos = 0) %>%
+  rename(Homens_contagem = Homens, Mulheres_contagem = Mulheres) %>%
+  pivot_longer(
+    cols = c("Homens_pos", "Mulheres_pos", "Homens_contagem", "Mulheres_contagem"),
+    names_to = c("genero", ".value"),
+    names_sep = "_" #(2)
+  )
+
+#(1): espalhando para poder calcular as posicoes iniciais das barras empilhadas
+#(2): pulo do gato. Ele diz ao pivot_longer() que a parte depois de _ (pos e contagem) deve virar nomes de colunas, enquanto a primeira parte (Mulheres e Homens) vira os valores de genero.
 
 # output ------------------------------------------------------------------
 
@@ -232,7 +312,8 @@ output <- list(
   lucro_preju = lucro_preju,
   coropletico = choropleth_summaries,
   lucro_preju_setor = lucro_preju_setor,
-  resultado = dados_waterfall
+  resultado = dados_waterfall,
+  diversidade_totais = completo_totais_por_genero_cor
 )
 
 jsonlite::write_json(output, "dados.json")
