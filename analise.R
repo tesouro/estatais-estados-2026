@@ -8,6 +8,7 @@ library(geojsonsf)
 raw_data_pre <- readxl::read_excel("quadro_estatais_2026.xlsx", sheet = "Dados 2025") 
 
 raw_data_pre2 <- raw_data_pre %>% filter(!is.na(UF)) %>%
+  mutate(Setor = str_squish(Setor)) %>%
   distinct()
 
 duplicados_nomes <- raw_data_pre2 %>% count(Estatal) %>% filter(n > 1) %>% pull(Estatal)
@@ -93,7 +94,8 @@ mapa_ufs_simp_digitos <- mapa_ufs_simp %>%
 
 dados_lucro_preju <- raw_data %>%
   mutate(
-    lucro_preju = ifelse(`Lucro / Prejuízo Líquido do Exercício` > 0, "lucro", "prejuízo")
+    lucro_preju = ifelse(`Lucro / Prejuízo Líquido do Exercício` > 0, "lucro", "prejuízo"),
+    Setor = str_squish(Setor)
     ) %>%
   count(
     UF,Setor, Dependência, lucro_preju
@@ -238,7 +240,8 @@ dados_por_genero_cor <- dados_diversidade_raw %>%
     across(
       .cols = -c(UF, Estatal, Setor),
       .fns = ~as.numeric(.x)
-    )
+    ),
+    Setor = str_squish(Setor)
   ) %>%
   pivot_longer(
     cols = -c(UF, Estatal, Setor, total),
@@ -319,6 +322,35 @@ completo_totais_por_genero_cor <- bind_rows(
 
 #(1): espalhando para poder calcular as posicoes iniciais das barras empilhadas
 #(2): pulo do gato. Ele diz ao pivot_longer() que a parte depois de _ (pos e contagem) deve virar nomes de colunas, enquanto a primeira parte (Mulheres e Homens) vira os valores de genero.
+
+
+# totais por genero
+
+completo_totais_por_genero_intermed <- completo_totais_por_genero_cor %>%
+  group_by(UF, Setor, genero, total) %>%
+  summarise(contagem = sum(contagem)) %>%
+  spread(genero, contagem)
+  
+# verifica inconsistencias
+completo_totais_por_genero_intermed %>% mutate(verif = total - masculino - feminino) %>% filter(verif > 0)
+
+completo_totais_por_genero <- completo_totais_por_genero_intermed %>%
+  mutate(total = feminino + masculino, 
+         feminino_pct = feminino / total,
+         masculino_pct = masculino / total, 
+         feminino_pos = 0, 
+         masculino_pos = feminino_pct) %>%
+  rename(
+    feminino_label = feminino,
+    masculino_label = masculino) %>%
+  pivot_longer(
+    cols = contains("_"),
+    names_to = c("genero", ".value"),
+    names_sep = "_"
+  ) %>%
+  mutate(
+    categoria = "geral"
+  )
 
 ### 
 
@@ -421,6 +453,9 @@ dados_lideranca_preparados <- bind_rows(
     cols = contains("_"),
     names_to = c("genero", ".value"),
     names_sep = "_" #(2)
+  ) %>%
+  bind_rows( # adiciona os percentuais gerais da empresa
+    completo_totais_por_genero
   )
 
 # output ------------------------------------------------------------------
