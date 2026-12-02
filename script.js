@@ -30,13 +30,13 @@ fetch("dados.json").then(response => response.json()).then(data => {
     mapa = new Mapa(".mapa", geojson, sumario_coropletico);
     grafico_barras = new GraficoBarras("grafico-barras", dados, data.categorias);
 
-    grafico_qde_lucro_prej = new GraficoQdeLucroPrejuizo("grafico-conta-lucro-preju", lucro_preju, grafico_barras.setores, grafico_barras.ufs);
+    grafico_qde_lucro_prej = new GraficoQdeLucroPrejuizo("grafico-conta-lucro-preju", lucro_preju, grafico_barras.ufs);
 
     grafico_lucro_prej_setor = new GraficoLucroPrejuizoSetor("grafico-lucro-preju-setor", data.lucro_preju_setor);
 
-    grafico_cor_genero = new GraficoQdeGeneroCor("grafico-raca-genero", data.diversidade_totais, grafico_barras.setores, grafico_barras.ufs);
+    grafico_cor_genero = new GraficoQdeGeneroCor("grafico-raca-genero", data.diversidade_totais, grafico_barras.ufs);
 
-    grafico_genero_lideranca = new GraficoLiderancaGenero("grafico-lideranca-genero", data.diversidade_lideranca, grafico_barras.setores, grafico_barras.ufs);
+    grafico_genero_lideranca = new GraficoLiderancaGenero("grafico-lideranca-genero", data.diversidade_lideranca, grafico_barras.ufs);
 
     controle_aba.dataset.abaVisivel = "mapa";
 
@@ -583,10 +583,10 @@ class GraficoBarras {
 
 class GraficoQdeLucroPrejuizo {
 
-    constructor(ref, dados, setores, ufs) {
+    constructor(ref, dados, ufs) {
 
         this.dados = dados;
-        this.setores = setores;
+        this.setores = this.dados.map(d => d.Setor).filter( (d,i,a) => a.indexOf(d) == i);
         this.ufs = ufs;
 
         this.setor_atual = "Todos";
@@ -894,10 +894,10 @@ class GraficoLucroPrejuizoSetor {
 
 class GraficoQdeGeneroCor {
 
-    constructor(ref, dados, setores, ufs) {
+    constructor(ref, dados, ufs) {
 
         this.dados = dados;
-        this.setores = setores;
+        this.setores = this.dados.map(d => d.Setor).filter( (d,i,a) => a.indexOf(d) == i);
         this.ufs = ufs;
 
         this.setor_atual = "Todos";
@@ -1111,10 +1111,10 @@ class GraficoQdeGeneroCor {
 
 class GraficoLiderancaGenero {
 
-    constructor(ref, dados, setores, ufs) {
+    constructor(ref, dados, ufs) {
 
         this.dados = dados;
-        this.setores = setores;
+        this.setores = this.dados.map(d => d.Setor).filter( (d,i,a) => a.indexOf(d) == i);
         this.ufs = ufs;
 
         this.setor_atual = "Todos";
@@ -1146,7 +1146,7 @@ class GraficoLiderancaGenero {
 
     monta_componentes_grafico() {
 
-        this.categorias = ["coordenação / supervisão", "média liderança", "alta liderança"];
+        this.categorias = ["geral", "coordenação / supervisão", "média liderança", "alta liderança"];
 
         this.y = d3.scaleBand()
             .domain(this.categorias)
