@@ -316,6 +316,7 @@ rect.feminino {
 .container-grafico-raca-genero span.rotulo-grafico {
     color: black;
     transform: translate(0, -100%);
+    padding-bottom: .25em;
 }
 
 .container-grafico-lideranca-genero p.texto-legendas-y {
