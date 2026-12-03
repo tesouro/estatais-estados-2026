@@ -313,6 +313,11 @@ rect.feminino {
     transform: translate(0,0);
 }
 
+.container-grafico-raca-genero span.rotulo-grafico {
+    color: black;
+    transform: translate(0, -100%);
+}
+
 .container-grafico-lideranca-genero p.texto-legendas-y {
     transform: translate(0, -100%);
     padding-bottom: .5em;

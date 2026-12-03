@@ -1040,25 +1040,23 @@ class GraficoQdeGeneroCor {
             .attr("height", d => d.total == 0 ? 0 : this.h_(d.contagem/d.total))            
         ;
 
-        //this.adiciona_rotulos(mini_data);
+        this.adiciona_rotulos(mini_data);
 
     }
 
     adiciona_rotulos(mini_data) {
 
         this.container.selectAll("span.rotulo-grafico")
-            .data(mini_data)
+            .data(mini_data.filter(d => d.genero == "masculino"))
             .join("span")
             .classed("rotulo-grafico", true)
-            .classed("escondido", d => d.qde == 0)
-            .style("left", 
-                d => (this.x(d["Dependencia"]) + this.x.bandwidth() * 0.5) + "px"
-            )
+            .classed("escondido", d => d.contagem == 0)
+            .style("left", d => this.x(d.cor) + "px")
             .style("width", (this.x.bandwidth() * 0.5) + "px" )
-            .html(d => `${d.qde}<br> (${(d.pct * 100).toFixed(1)}%)`)
+            .html(d => `${d.contagem + d.pos}`)
             .transition()
             .duration(500)
-            .style("top", d => this.y(d.h0) + "px")
+            .style("top", d => (this.y(d.pos/d.total) - this.h_(d.contagem/d.total)) + "px")
         ;
 
     }
