@@ -17,17 +17,17 @@ registros_duplicados <- raw_data_pre2 %>% filter(Estatal %in% duplicados_nomes)
 
 # quantidades por uf, setor e dep -----------------------------------------
 
-ranking_uf <- raw_data %>%
+ranking_uf <- raw_data_pre2 %>%
   count(UF) %>%
   arrange(desc(n)) %>%
   rename(n_uf = n)
 
-ranking_setores <- raw_data %>%
+ranking_setores <- raw_data_pre2 %>%
   count(Setor) %>%
   arrange(desc(n)) %>%
   rename(n_setor = n)
 
-data_com_posicoes_dep <- raw_data %>%
+data_com_posicoes_dep <- raw_data_pre2 %>%
   left_join(ranking_uf) %>%
   left_join(ranking_setores) %>%
   arrange(desc(n_uf), Dependência) %>%
@@ -38,14 +38,14 @@ data_com_posicoes_dep <- raw_data %>%
   group_by(Setor) %>%
   mutate(pos_setor_dep = row_number())
 
-ggplot(data_com_posicoes) + geom_rect(aes(y = UF, x = pos_uf_dep, fill = Dependência), width = 0.8, height = 0.8)
-ggplot(data_com_posicoes) + geom_rect(aes(y = Setor, x = pos_setor_dep, fill = Dependência), width = 0.8, height = 0.8)
+ggplot(data_com_posicoes_dep) + geom_rect(aes(y = UF, x = pos_uf_dep, fill = Dependência), width = 0.8, height = 0.8)
+ggplot(data_com_posicoes_dep) + geom_rect(aes(y = Setor, x = pos_setor_dep, fill = Dependência), width = 0.8, height = 0.8)
 
 
 
 # quantidades por uf, setor e pgto Plr ------------------------------------
 
-data_com_posicoes_plr <- raw_data %>%
+data_com_posicoes_plr <- raw_data_pre2 %>%
   left_join(ranking_uf) %>%
   left_join(ranking_setores) %>%
   rename(PLR = `Foi Distribuído PLR ou RVA no exercício`) %>%
@@ -92,7 +92,7 @@ mapa_ufs_simp_digitos <- mapa_ufs_simp %>%
 
 # qdes-empresas-lucro-prejuizo --------------------------------------------
 
-dados_lucro_preju <- raw_data %>%
+dados_lucro_preju <- raw_data_pre2 %>%
   mutate(
     lucro_preju = ifelse(`Lucro / Prejuízo Líquido do Exercício` > 0, "lucro", "prejuízo"),
     Setor = str_squish(Setor)
@@ -145,7 +145,7 @@ lucro_preju <- bind_rows(
 
 # coroplético -------------------------------------------------------------
 
-choropleth_summaries <- raw_data %>%
+choropleth_summaries <- raw_data_pre2 %>%
   mutate(
     across(
       c(
