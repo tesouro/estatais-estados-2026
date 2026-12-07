@@ -196,17 +196,17 @@ class Mapa {
         const vlr_max = d3.max(valores);
         if (this.variavel_coropletico != "lucro_prejuizo") {
 
-            this.cor = d3.scaleQuantize().domain([vlr_min, vlr_max]).range(d3.schemeGnBu[5]);
+            this.cor = d3.scaleQuantize().domain([vlr_min, vlr_max]).range(d3.schemeGnBu[6]);
 
         } else {
 
             this.cor_negativos = d3.scaleQuantize()
                 .domain([vlr_min, 0])
-                .range(d3.schemeReds[3].slice().reverse());
+                .range(d3.schemeReds[4].slice().reverse());
 
             this.cor_positivos = d3.scaleQuantize()
                 .domain([0, vlr_max])
-                .range(d3.schemeBlues[3]);
+                .range(d3.schemeBlues[4]);
 
         }
 
@@ -310,7 +310,7 @@ class Mapa {
 
     constroi_legenda_by_Copilot() {
 
-        //feito por IA, ficou trash
+        //feito por IA, ficou trash, não usei. Por isso só uso essas desgraças para perguntar coisas.
 
         const formatador = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
         const formatarIntervalo = (limites, indice, total) => {
