@@ -15,6 +15,101 @@ duplicados_nomes <- raw_data_pre2 %>% count(Estatal) %>% filter(n > 1) %>% pull(
 
 registros_duplicados <- raw_data_pre2 %>% filter(Estatal %in% duplicados_nomes)
 
+
+# séries históricas -------------------------------------------------------
+
+lista_anos <- 2020:2025
+
+le_dados_da_planilha_do_ano <- function(ano) {
+  
+  nome_planilha <- "Todos"
+  
+  if (ano == 2025) nome_planilha <- "Dados 2025"
+
+  data <- readxl::read_excel(paste0("./dados/quadro_estatais_", ano + 1, ".xlsx"), sheet = nome_planilha) %>%
+    mutate(ano = ano) %>%
+    select(Estatal, ano, Setor, UF, 
+           `Número de Empregados (incluindo temporários e terceirizados)`,
+           `Receita Líquida Operacional`,
+           `Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`,
+           `Despesa Total (por competência)`,
+           `Lucro / Prejuízo Líquido do Exercício`,
+           `Investimento (por competência)`,
+           `Patrimônio Líquido`
+           ) %>%
+    mutate(
+      across(
+        c(
+          `Número de Empregados (incluindo temporários e terceirizados)`,
+          `Receita Líquida Operacional`,
+          `Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`,
+          `Despesa Total (por competência)`,
+          `Lucro / Prejuízo Líquido do Exercício`,
+          `Investimento (por competência)`,
+          `Patrimônio Líquido`
+        ),
+        ~ as.numeric(str_replace(.x, ",", "."))
+      )
+    )     
+  
+  return(data)  
+  
+}
+
+lista_planilhas <- purrr::map(lista_anos, le_dados_da_planilha_do_ano)
+
+raw_data_todos <- bind_rows(lista_planilhas)
+
+dados_historicos_uf_setor <- raw_data_todos %>%
+  group_by(ano, UF, Setor) %>%
+  summarize(
+    lucro_preju = sum(`Lucro / Prejuízo Líquido do Exercício`),
+    pl = sum(`Patrimônio Líquido`),
+    investimento = sum(`Investimento (por competência)`),
+    n = n()
+  ) %>%
+  ungroup()
+
+dados_historicos_uf <- dados_historicos_uf_setor %>%
+  group_by(ano, UF) %>%
+  summarize(
+    lucro_preju = sum(lucro_preju),
+    pl = sum(pl),
+    investimento = sum(investimento),
+    n = sum(n)
+  ) %>%
+  ungroup() %>%
+  mutate(Setor = "Todos")
+
+dados_historicos_setor <- dados_historicos_uf_setor %>%
+  group_by(ano, Setor) %>%
+  summarize(
+    lucro_preju = sum(lucro_preju),
+    pl = sum(pl),
+    investimento = sum(investimento),
+    n = sum(n)
+  ) %>%
+  ungroup() %>%
+  mutate(UF = "Todas")
+
+dados_historico_todos_setores_todas_ufs <- dados_historicos_uf_setor %>%
+  group_by(ano) %>%
+  summarize(
+    lucro_preju = sum(lucro_preju),
+    pl = sum(pl),
+    investimento = sum(investimento),
+    n = sum(n)
+  ) %>%
+  ungroup() %>%
+  mutate(UF = "Todas", Setor = "Todos")
+
+dados_historicos <- bind_rows(
+  dados_historicos_uf_setor,
+  dados_historicos_uf,
+  dados_historicos_setor,
+  dados_historico_todos_setores_todas_ufs
+)  
+
 # quantidades por uf, setor e dep -----------------------------------------
 
 ranking_uf <- raw_data_pre2 %>%
@@ -153,6 +248,7 @@ choropleth_summaries <- raw_data_pre2 %>%
         `Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`,
         `Despesa Total (por competência)`,
         `Lucro / Prejuízo Líquido do Exercício`,
+        `Investimento (por competência)`,
         `Patrimônio Líquido`
         ),
       ~ as.numeric(str_replace(.x, ",", "."))
@@ -164,6 +260,7 @@ choropleth_summaries <- raw_data_pre2 %>%
     receita = sum(`Receita Líquida Operacional`),
     desp_pessoal = sum(`Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`) / sum(`Despesa Total (por competência)`),
     lucro_prejuizo = sum(`Lucro / Prejuízo Líquido do Exercício`),
+    invest = sum(`Investimento (por competência)`),
     pl = sum(`Patrimônio Líquido`)
     
   )
@@ -472,7 +569,8 @@ output <- list(
   lucro_preju_setor = lucro_preju_setor,
   resultado = dados_waterfall,
   diversidade_totais = completo_totais_por_genero_cor,
-  diversidade_lideranca = dados_lideranca_preparados
+  diversidade_lideranca = dados_lideranca_preparados,
+  dados_historicos = dados_historicos
 )
 
 jsonlite::write_json(output, "dados.json")
