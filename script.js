@@ -187,19 +187,23 @@ class Mapa {
 
         const vlr_min = d3.min(valores);
         const vlr_max = d3.max(valores);
+
         if (this.variavel_coropletico != "lucro_prejuizo") {
 
-            this.cor = d3.scaleQuantize().domain([vlr_min, vlr_max]).range(d3.schemeGnBu[6]);
+            this.cor = d3.scaleQuantile().domain(valores).range(d3.schemeGnBu[5]);
 
         } else {
 
-            this.cor_negativos = d3.scaleQuantize()
-                .domain([vlr_min, 0])
-                .range(d3.schemeReds[4].slice().reverse());
+            const valores_negativos = valores.filter(d => d <= 0)
+            const valores_positivos = valores.filter(d => d > 0)
 
-            this.cor_positivos = d3.scaleQuantize()
-                .domain([0, vlr_max])
-                .range(d3.schemeBlues[4]);
+            this.cor_negativos = d3.scaleQuantile()
+                .domain(valores_negativos)
+                .range(d3.schemeReds[3].slice().reverse());
+
+            this.cor_positivos = d3.scaleQuantile()
+                .domain(valores_positivos)
+                .range(d3.schemeBlues[3]);
 
         }
 
@@ -246,13 +250,13 @@ class Mapa {
 
         if (this.variavel_coropletico != "lucro_prejuizo") {
 
-            valores_legenda = this.cor.thresholds();
+            valores_legenda = this.cor.quantiles();
             cores_legenda = this.cor.range();
 
         } else {
 
-            valores_legenda = [...this.cor_negativos.thresholds(), 0, ...this.cor_positivos.thresholds()];
-
+            valores_legenda = [...this.cor_negativos.quantiles(), 0, ...this.cor_positivos.quantiles()];
+            console.log(valores_legenda);
             cores_legenda = [...this.cor_negativos.range(), ...this.cor_positivos.range()];
 
         }
