@@ -380,7 +380,12 @@ p.rotulo-unidade {
     transform: translate(-100%, -100%);
     padding-bottom: 5px;
     font-size: .8rem;
-    margin: 0; 
+    margin: 0;
+    transition: transform .5s;
+}
+
+p.rotulo-unidade.disclaimer {
+    transform: translate(0,0);
 }
 
 /*BOX LISTA EMPRESAS */

@@ -981,11 +981,14 @@ class GraficoSerieHistorica {
         if (mini_data.length == 0) {
 
             this.svg.transition().duration(500).style("opacity", 0);
+            this.rotulo_unidade.html("Sem dados para essa combinação de setor e estado.");
+            this.rotulo_unidade.classed("disclaimer", true);
             return;
 
         } else {
 
             this.svg.transition().duration(500).style("opacity", 1);
+            this.rotulo_unidade.classed("disclaimer", false);
 
         }
 
