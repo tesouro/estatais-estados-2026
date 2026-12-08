@@ -39,7 +39,8 @@ fetch("dados.json").then(response => response.json()).then(data => {
 
     grafico_genero_lideranca = new GraficoLiderancaGenero("grafico-lideranca-genero", data.diversidade_lideranca, grafico_barras.ufs);
 
-    grafico_sh_lucro_preju = new GraficoSerieHistoricaLucroPrejuizo("grafico-lucro-preju-sh", data.dados_historicos, grafico_barras.uf);
+    grafico_sh_lucro_preju = new GraficoSerieHistorica("lucro-preju-sh", data.dados_historicos, "lucro_preju");
+    grafico_sh_pl = new GraficoSerieHistorica("pl-sh", data.dados_historicos, "pl");
 
     controle_aba.dataset.abaVisivel = "mapa";
 
@@ -895,25 +896,25 @@ class GraficoLucroPrejuizoSetor {
 
 }
 
-class GraficoSerieHistoricaLucroPrejuizo {
+class GraficoSerieHistorica {
 
-    constructor(ref, dados, ufs) {
+    constructor(ref, dados, variavel) {
 
         this.dados = dados;
         this.setores = this.dados.map(d => d.Setor).filter( (d,i,a) => a.indexOf(d) == i);
         this.anos = this.dados.map(d => d.ano).filter( (d,i,a) => a.indexOf(d) == i);
         this.ufs = this.dados.map(d => d.UF).filter( (d,i,a) => a.indexOf(d) == i);
 
-        this.variavel_atual = "lucro_preju";
+        this.variavel_atual = variavel;
 
         this.setor_atual = "Todos";
         this.uf_atual = "Todas";
 
-        this.svg = d3.select("." + ref);
-        this.container = d3.select(".container-" + ref);
+        this.svg = d3.select(".grafico-" + ref);
+        this.container = d3.select(".container-grafico" + ref);
 
-        this.seletor_setor = document.querySelector('[name="seletor-setor-lucro-preju-sh"]');
-        this.seletor_uf = document.querySelector('[name="seletor-uf-lucro-preju-sh"]');
+        this.seletor_setor = document.querySelector(`[name="seletor-setor-${ref}"]`);
+        this.seletor_uf = document.querySelector(`[name="seletor-uf-${ref}"]`);
 
         this.w = +this.svg.style("width").slice(0,-2);
         this.h = +this.svg.style("height").slice(0,-2);

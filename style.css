@@ -120,6 +120,7 @@ p.selecao-coropletico {
     height: 500px;
     margin: 0 auto;
     position: relative;
+    margin-top: .5rem;
 }
 
 .wrapper-grafico {
