@@ -1355,7 +1355,9 @@ class GraficoQdeGeneroCor {
 
             this.seletor_uf.appendChild(new_option);
 
-        });        
+        });   
+        
+        this.seletor_setor.value = this.setor_atual;
 
     }
 
@@ -1577,7 +1579,9 @@ class GraficoLiderancaGenero {
 
             this.seletor_uf.appendChild(new_option);
 
-        });        
+        });  
+        
+        this.seletor_setor.value = this.setor_atual;
 
     }
 
