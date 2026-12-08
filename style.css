@@ -310,6 +310,17 @@ rect.feminino {
     background-color: #1fc3aa;
 }
 
+.container-grafico-raca-genero .disclaimer-sem-dados {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.container-grafico-raca-genero .disclaimer-sem-dados.escondido {
+    display: none;
+}
+
+
 .container-grafico-raca-genero p.texto-legendas-x {
     transform: translate(0,0);
 }
