@@ -911,10 +911,12 @@ class GraficoSerieHistorica {
         this.uf_atual = "Todas";
 
         this.svg = d3.select(".grafico-" + ref);
-        this.container = d3.select(".container-grafico" + ref);
+        this.container = d3.select(".container-grafico-" + ref);
 
         this.seletor_setor = document.querySelector(`[name="seletor-setor-${ref}"]`);
         this.seletor_uf = document.querySelector(`[name="seletor-uf-${ref}"]`);
+
+        this.rotulo_unidade = this.container.select(".rotulo-unidade");
 
         this.w = +this.svg.style("width").slice(0,-2);
         this.h = +this.svg.style("height").slice(0,-2);
@@ -983,6 +985,13 @@ class GraficoSerieHistorica {
             .attr("y1", this.y(0))
             .attr("y2", this.y(0))
         ;
+
+        this.rotulo_unidade
+            .style("top", this.y.range()[1] + "px")
+            .style("left", this.x.range()[0] + "px")
+        ;
+
+
 
     }
 
@@ -1061,7 +1070,9 @@ class GraficoSerieHistorica {
                 .tickFormat(
                     d => `${(d / unidade.valor).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}`)
             )
-        ;        
+        ;     
+        
+        this.rotulo_unidade.html("R$ "+  unidade.sufixo);
 
         //this.adiciona_rotulos(mini_data);
 

@@ -356,6 +356,15 @@ line.eixo-horizontal {
     stroke: black;
 }
 
+p.rotulo-unidade {
+    position: absolute;
+    width: fit-content;
+    transform: translate(-100%, -100%);
+    padding-bottom: 5px;
+    font-size: .8rem;
+    margin: 0; 
+}
+
 /*BOX LISTA EMPRESAS */
 
 .container-visao-estado {
