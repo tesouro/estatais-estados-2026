@@ -1396,6 +1396,8 @@ class GraficoLiderancaGenero {
         this.seletor_setor = document.querySelector('[name="seletor-setor-liderancagenero"]');
         this.seletor_uf = document.querySelector('[name="seletor-uf-liderancagenero"]');
 
+        this.disclaimer_sem_dados = this.container.select(".disclaimer-sem-dados");
+
         this.w = +this.svg.style("width").slice(0,-2);
         this.h = +this.svg.style("height").slice(0,-2);
 
@@ -1483,7 +1485,7 @@ class GraficoLiderancaGenero {
         ;    */
     
 
-        this.container.selectAll("p.texto-legendas-y")
+        this.rotulos_barras = this.container.selectAll("p.texto-legendas-y")
             .data(this.categorias)
             .join("p")
             .classed("texto-legendas-y", true)
@@ -1497,6 +1499,28 @@ class GraficoLiderancaGenero {
     atualiza_grafico() {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
+
+        if (mini_data.length == 0) {
+
+            this.svg
+                .transition()
+                .duration(500)    
+                .style("opacity", 0)
+            ;
+
+            this.rotulos_barras.style("opacity", 0);
+
+            this.disclaimer_sem_dados.classed("escondido", false);
+
+        } else {
+
+            this.svg.style("opacity", 1);
+
+            this.rotulos_barras.style("opacity", 1);
+
+            this.disclaimer_sem_dados.classed("escondido", true);
+
+        }
 
         this.svg.selectAll("rect.genero-lideranca").data(mini_data).join("rect")
             .attr("class", d => d.genero)
