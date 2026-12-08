@@ -320,6 +320,16 @@ rect.feminino {
     padding-bottom: .25em;
 }
 
+.container-grafico-raca-genero span.rotulo-grafico.rotulo-barras-empilhadas.feminino {
+    transform: translate(-100%, -50%);   
+    color: #8624f5;
+}
+
+.container-grafico-raca-genero span.rotulo-grafico.rotulo-barras-empilhadas.masculino {
+    transform: translate(100%, -50%);   
+    color: #1fc3aa;
+}
+
 .container-grafico-lideranca-genero p.texto-legendas-y {
     transform: translate(0, -100%);
     padding-bottom: .5em;

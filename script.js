@@ -1293,11 +1293,14 @@ class GraficoQdeGeneroCor {
             .join("span")
             .attr("class", d => d.genero)
             .classed("rotulo-grafico", true)
+            .classed("rotulo-barras-empilhadas", true)
             .classed("escondido", d => d.contagem == 0)
-            .html(d => `${d.pct}`)
+            .html(d => `${(100 * d.contagem / d.Total_agrupamento).toFixed(0)}%`)
+            .style("left", d => this.x(d.cor) + "px")
+            .style("width", (this.x.bandwidth() * 0.5) + "px" )
             .transition()
             .duration(500)
-            .style("top", d => (this.y(d.pos/d.total)+ "px"))
+            .style("top", d => (this.y(d.pos/d.total) - this.h_(d.contagem/d.total)) + "px")
         ;       
 
     }
