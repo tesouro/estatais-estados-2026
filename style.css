@@ -320,14 +320,22 @@ rect.feminino {
     padding-bottom: .25em;
 }
 
+.container-grafico-raca-genero span.rotulo-grafico.rotulo-barras-empilhadas {
+    font-size: .7em;
+}
+
 .container-grafico-raca-genero span.rotulo-grafico.rotulo-barras-empilhadas.feminino {
-    transform: translate(-100%, -50%);   
+    transform: translate(-100%, -25%);   
     color: #8624f5;
+    text-align: right;
+    padding-right: 2px;
 }
 
 .container-grafico-raca-genero span.rotulo-grafico.rotulo-barras-empilhadas.masculino {
-    transform: translate(100%, -50%);   
+    transform: translate(100%, -25%);   
     color: #1fc3aa;
+    text-align: left;
+    padding-left: 2px;
 }
 
 .container-grafico-lideranca-genero p.texto-legendas-y {
