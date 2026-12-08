@@ -3,7 +3,8 @@ const container_mapa = document.querySelector(".container-mapa");
 //const mapa = d3.select(".mapa");
 
 let mapa;
-let grafico_barras, grafico_qde_lucro_prej, grafico_lucro_prej_setor, grafico_cor_genero, grafico_genero_lideranca;
+let grafico_barras, grafico_qde_lucro_prej, grafico_lucro_prej_setor, 
+grafico_cor_genero, grafico_genero_lideranca, grafico_sh_lucro_preju;
 let dados;
 
 fetch("dados.json").then(response => response.json()).then(data => {
@@ -37,6 +38,8 @@ fetch("dados.json").then(response => response.json()).then(data => {
     grafico_cor_genero = new GraficoQdeGeneroCor("grafico-raca-genero", data.diversidade_totais, grafico_barras.ufs);
 
     grafico_genero_lideranca = new GraficoLiderancaGenero("grafico-lideranca-genero", data.diversidade_lideranca, grafico_barras.ufs);
+
+    grafico_sh_lucro_preju = new GraficoSerieHistoricaLucroPrejuizo("grafico-lucro-preju-sh", data.dados_historicos, grafico_barras.uf);
 
     controle_aba.dataset.abaVisivel = "mapa";
 
@@ -889,6 +892,224 @@ class GraficoLucroPrejuizoSetor {
 
     }
 
+
+}
+
+class GraficoSerieHistoricaLucroPrejuizo {
+
+    constructor(ref, dados, ufs) {
+
+        this.dados = dados;
+        this.setores = this.dados.map(d => d.Setor).filter( (d,i,a) => a.indexOf(d) == i);
+        this.anos = this.dados.map(d => d.ano).filter( (d,i,a) => a.indexOf(d) == i);
+        this.ufs = this.dados.map(d => d.UF).filter( (d,i,a) => a.indexOf(d) == i);
+
+        this.variavel_atual = "lucro_preju";
+
+        this.setor_atual = "Todos";
+        this.uf_atual = "Todas";
+
+        this.svg = d3.select("." + ref);
+        this.container = d3.select(".container-" + ref);
+
+        this.seletor_setor = document.querySelector('[name="seletor-setor-lucro-preju-sh"]');
+        this.seletor_uf = document.querySelector('[name="seletor-uf-lucro-preju-sh"]');
+
+        this.w = +this.svg.style("width").slice(0,-2);
+        this.h = +this.svg.style("height").slice(0,-2);
+
+        this.margin = 15;
+
+        this.svg.attr("viewBox", `0 0 ${this.w} ${this.h}`);
+        this.svg.attr("width", this.w);
+        this.svg.attr("height", this.h);  
+        
+        this.monta_componentes_grafico();
+        this.monta_eixos();
+        this.atualiza_grafico();
+
+        this.popula_seletores();
+        this.monitora_seletores();
+
+    }
+
+    monta_componentes_grafico() {
+
+        this.x = d3.scaleBand()
+            .domain(this.anos)
+            .range([
+                this.margin,
+                this.w - this.margin
+            ])
+        ;
+
+        this.y = d3.scaleLinear()
+            .domain(d3.extent(this.dados, d => d[this.variavel_atual]))
+            .range([this.h - this.margin * 3, this.margin])
+        ;
+
+        this.line = d3.line(
+            (d) => this.x(d.ano), 
+            (d) => this.y(d[this.variavel_atual])
+        ).curve(d3.curveCatmullRom.alpha(0.5))
+        ;
+
+        this.path = this.svg.append("path").classed("grafico-linha", true);
+
+    }
+
+    monta_eixos() {
+
+        const data_y = [0, 0.25, 0.5, 0.75, 1];
+        const data_x = this.anos;
+
+
+        // y
+
+        /*
+        this.svg.append("g").classed("legendas", true)
+            .selectAll("line.legenda-y")
+            .data(data_y)
+            .join("line")
+            .classed("leganda-y", true)
+            .attr("x1", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20)
+            .attr("x2", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 10)
+            .attr("y1", d => this.y(d))
+            .attr("y2", d => this.y(d))
+            .attr("stroke", "black")    
+        ;
+        
+        this.container.selectAll("p.texto-legendas-y")
+            .data(data_y)
+            .join("p")
+            .classed("texto-legendas-y", true)
+            .style("left", (this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20) + "px")
+            .style("top", d => this.y(d) + "px")
+            .text(d => (1 - d) * 100 + "%")
+        ;*/
+
+        // x
+
+        this.svg.append("g").classed("legendas", true)
+            .selectAll("line.legenda-x")
+            .data(data_x)
+            .join("line")
+            .classed("leganda-x", true)
+            .attr("x1", d => this.x(d))
+            .attr("x2", d => this.x(d))
+            .attr("y1", this.y.range()[0] + 10)
+            .attr("y2", this.y.range()[0] + 20)
+            .attr("stroke", "black")    
+        ;        
+
+        this.container.selectAll("p.texto-legendas-x")
+            .data(data_x)
+            .join("p")
+            .classed("texto-legendas-x", true)
+            .style("left", d => this.x(d) + "px")
+            .style("top", this.y.range()[0] + 20 + "px")
+            .text(d => d)
+        ;
+
+
+    }
+
+    atualiza_grafico() {
+
+        const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
+
+        console.log(mini_data);
+
+        this.path
+            .transition()
+            .duration(500)
+            .attr("d", this.line(mini_data))  
+            .attr("fill", "none")
+            .attr("stroke", "black")
+            .attr("stroke-width", "2px")       
+        ;
+
+        this.svg.selectAll("circle.pontos-sh").data(mini_data).join("circle")
+            .classed("pontos-sh", true)
+            .transition()
+            .duration(500)
+            .delay( (d,i) => i * 50)
+            .attr("cx", d => this.x(d.ano))
+            .attr("cy", d => this.y(d[this.variavel_atual]))
+            .attr("r", 2)
+        ;
+
+        //this.adiciona_rotulos(mini_data);
+
+    }
+
+    adiciona_rotulos(mini_data) {
+
+        this.container.selectAll("span.rotulo-grafico")
+            .data(mini_data)
+            .join("span")
+            .classed("rotulo-grafico", true)
+            .classed("escondido", d => d.qde == 0)
+            .style("left", 
+                d => (this.x(d["Dependencia"]) + this.x.bandwidth() * 0.5) + "px"
+            )
+            .style("width", (this.x.bandwidth() * 0.5) + "px" )
+            .html(d => `${d.qde}<br> (${(d.pct * 100).toFixed(1)}%)`)
+            .transition()
+            .duration(500)
+            .style("top", d => this.y(d.h0) + "px")
+        ;
+
+    }
+
+    popula_seletores() {
+
+        console.log(this.setores, this.ufs);
+
+        this.setores.forEach(setor => {
+
+            const new_option = document.createElement("option");
+            
+            new_option.value = setor;
+            new_option.textContent = setor;
+
+            this.seletor_setor.appendChild(new_option);
+
+        });
+
+        this.ufs.forEach(uf => {
+
+            const new_option = document.createElement("option");
+            
+            new_option.value = uf;
+            new_option.textContent = uf;
+
+            this.seletor_uf.appendChild(new_option);
+
+        });    
+        
+        this.seletor_setor.value = "Todos";
+        this.seletor_uf.value = "Todas";
+
+    }
+
+    monitora_seletores() {
+
+        this.seletor_setor.addEventListener("change", e => {
+
+            this.setor_atual = e.target.value;
+            this.atualiza_grafico();
+
+        })
+
+        this.seletor_uf.addEventListener("change", e => {
+
+            this.uf_atual = e.target.value;
+            this.atualiza_grafico();
+
+        })
+
+    }
 
 }
 

@@ -329,6 +329,13 @@ rect.feminino {
     place-content: center;
 }
 
+/* series históricas */
+
+/*.container-grafico-sh p.texto-legendas-x {
+    transform: translate(0,0);
+}*/
+
+
 /*BOX LISTA EMPRESAS */
 
 .container-visao-estado {
