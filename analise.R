@@ -27,6 +27,9 @@ le_dados_da_planilha_do_ano <- function(ano) {
   if (ano == 2025) nome_planilha <- "Dados 2025"
 
   data <- readxl::read_excel(paste0("./dados/quadro_estatais_", ano + 1, ".xlsx"), sheet = nome_planilha) %>%
+    filter(!is.na(UF)) %>%
+    mutate(Setor = str_squish(Setor)) %>%
+    distinct() %>%    
     mutate(ano = ano) %>%
     select(Estatal, ano, Setor, UF, 
            `Número de Empregados (incluindo temporários e terceirizados)`,
@@ -63,9 +66,9 @@ raw_data_todos <- bind_rows(lista_planilhas)
 dados_historicos_uf_setor <- raw_data_todos %>%
   group_by(ano, UF, Setor) %>%
   summarize(
-    lucro_preju = sum(`Lucro / Prejuízo Líquido do Exercício`),
-    pl = sum(`Patrimônio Líquido`),
-    investimento = sum(`Investimento (por competência)`),
+    lucro_preju = sum(`Lucro / Prejuízo Líquido do Exercício`, na.rm = T),
+    pl = sum(`Patrimônio Líquido`, na.rm = T),
+    investimento = sum(`Investimento (por competência)`, na.rm = T),
     n = n()
   ) %>%
   ungroup()
