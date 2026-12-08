@@ -557,6 +557,9 @@ dados_lideranca_preparados <- bind_rows(
   ) %>%
   bind_rows( # adiciona os percentuais gerais da empresa
     completo_totais_por_genero
+  ) %>%
+  filter(
+    total != 0
   )
 
 # output ------------------------------------------------------------------
