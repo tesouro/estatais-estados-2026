@@ -331,10 +331,29 @@ rect.feminino {
 
 /* series históricas */
 
-/*.container-grafico-sh p.texto-legendas-x {
-    transform: translate(0,0);
-}*/
+circle.pontos-sh {
+    fill: firebrick;
+}
 
+circle.pontos-sh.lucro {
+    fill: steelblue;
+}
+
+.eixos text {
+    font-family: 'Rawline', serif;
+}
+
+.eixos {
+    opacity: .6;
+}
+
+.eixos.eixo-x path.domain {
+    opacity: 0; /* para tirar o eixo */ 
+}
+
+line.eixo-horizontal {
+    stroke: black;
+}
 
 /*BOX LISTA EMPRESAS */
 

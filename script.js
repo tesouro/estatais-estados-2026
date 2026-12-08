@@ -938,7 +938,7 @@ class GraficoSerieHistoricaLucroPrejuizo {
         this.x = d3.scaleBand()
             .domain(this.anos)
             .range([
-                this.margin,
+                this.margin * 2,
                 this.w - this.margin
             ])
         ;
@@ -949,7 +949,7 @@ class GraficoSerieHistoricaLucroPrejuizo {
         ;
 
         this.line = d3.line(
-            (d) => this.x(d.ano), 
+            (d) => this.x(d.ano) + this.x.bandwidth() * 0.5, 
             (d) => this.y(d[this.variavel_atual])
         ).curve(d3.curveCatmullRom.alpha(0.5))
         ;
@@ -960,57 +960,28 @@ class GraficoSerieHistoricaLucroPrejuizo {
 
     monta_eixos() {
 
-        const data_y = [0, 0.25, 0.5, 0.75, 1];
-        const data_x = this.anos;
+        this.gx = this.svg.append("g")
+            .classed("eixos", true)
+            .classed("eixo-x", true)
+            .attr("transform", `translate(0,${this.y.range()[0]})`)
+            .call(d3.axisBottom(this.x));
 
-
-        // y
-
-        /*
-        this.svg.append("g").classed("legendas", true)
-            .selectAll("line.legenda-y")
-            .data(data_y)
-            .join("line")
-            .classed("leganda-y", true)
-            .attr("x1", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20)
-            .attr("x2", this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 10)
-            .attr("y1", d => this.y(d))
-            .attr("y2", d => this.y(d))
-            .attr("stroke", "black")    
-        ;
-        
-        this.container.selectAll("p.texto-legendas-y")
-            .data(data_y)
-            .join("p")
-            .classed("texto-legendas-y", true)
-            .style("left", (this.x("DEPENDENTE") + this.x.bandwidth() * 0.5 - 20) + "px")
-            .style("top", d => this.y(d) + "px")
-            .text(d => (1 - d) * 100 + "%")
-        ;*/
-
-        // x
-
-        this.svg.append("g").classed("legendas", true)
-            .selectAll("line.legenda-x")
-            .data(data_x)
-            .join("line")
-            .classed("leganda-x", true)
-            .attr("x1", d => this.x(d))
-            .attr("x2", d => this.x(d))
-            .attr("y1", this.y.range()[0] + 10)
-            .attr("y2", this.y.range()[0] + 20)
-            .attr("stroke", "black")    
-        ;        
-
-        this.container.selectAll("p.texto-legendas-x")
-            .data(data_x)
-            .join("p")
-            .classed("texto-legendas-x", true)
-            .style("left", d => this.x(d) + "px")
-            .style("top", this.y.range()[0] + 20 + "px")
-            .text(d => d)
+        this.gy = this.svg.append("g")
+            .classed("eixos", true)
+            .attr("transform", `translate(${this.x.range()[0]},0)`)
+            .call(
+                d3.axisLeft(this.y)
+                    .tickFormat(
+                        d => `${(d / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}`))
         ;
 
+        this.eixo_horizontal = this.svg.append("line")
+            .classed("eixo-horizontal", true)
+            .attr("x1", this.x.range()[0])
+            .attr("x2", this.x.range()[1])
+            .attr("y1", this.y(0))
+            .attr("y2", this.y(0))
+        ;
 
     }
 
@@ -1018,7 +989,41 @@ class GraficoSerieHistoricaLucroPrejuizo {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
 
-        console.log(mini_data);
+        if (mini_data.length == 0) {
+
+            this.svg.transition().duration(500).style("opacity", 0);
+            return;
+
+        } else {
+
+            this.svg.transition().duration(500).style("opacity", 1);
+
+        }
+
+        const extent = d3.extent(mini_data, d => d[this.variavel_atual]);
+
+        const unidades = [
+            { valor: 1e12, sufixo: "tri" },
+            { valor: 1e9,  sufixo: "bi" },
+            { valor: 1e6,  sufixo: "mi" },
+            { valor: 1e3,  sufixo: "mil" }
+        ];
+
+        const min_abs = Math.abs(extent[0]);
+        const unidade = unidades.find(u => min_abs >= u.valor);
+
+        if ( extent[0] > 0 && extent[1] > 0 ) extent[0] = 0; // para sempre ter o zero no gráfico
+        if ( extent[0] < 0 && extent[1] < 0 ) extent[1] = 0; // para sempre ter o zero no gráfico
+
+        // casos em que os valores estão todos zerado (PB)
+        if (extent[0] == 0 & extent[1] == 0) {
+            extent[0] = -1e3;
+            extent[1] =  1e3;
+        }
+
+        console.log(extent, mini_data);
+
+        this.y.domain(extent);
 
         this.path
             .transition()
@@ -1031,13 +1036,31 @@ class GraficoSerieHistoricaLucroPrejuizo {
 
         this.svg.selectAll("circle.pontos-sh").data(mini_data).join("circle")
             .classed("pontos-sh", true)
+            .classed("lucro", d => d[this.variavel_atual] > 0)
             .transition()
             .duration(500)
             .delay( (d,i) => i * 50)
-            .attr("cx", d => this.x(d.ano))
+            .attr("cx", d => this.x(d.ano) + this.x.bandwidth() * 0.5)
             .attr("cy", d => this.y(d[this.variavel_atual]))
-            .attr("r", 2)
+            .attr("r", 6)
         ;
+
+        this.eixo_horizontal
+            .transition()
+            .duration(500) // por no css?
+            .attr("y1", this.y(0))
+            .attr("y2", this.y(0))
+        ;
+
+        this.gy
+            .transition()
+            .duration(500)
+            .call(
+                d3.axisLeft(this.y)
+                .tickFormat(
+                    d => `${(d / unidade.valor).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}`)
+            )
+        ;        
 
         //this.adiciona_rotulos(mini_data);
 
