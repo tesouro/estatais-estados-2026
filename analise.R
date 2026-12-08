@@ -418,7 +418,8 @@ completo_totais_por_genero_cor <- bind_rows(
       "Mulheres" ~ "feminino",
       "Homens" ~ "masculino"
     )
-  )
+  ) %>%
+  filter(total != 0)
 
 #(1): espalhando para poder calcular as posicoes iniciais das barras empilhadas
 #(2): pulo do gato. Ele diz ao pivot_longer() que a parte depois de _ (pos e contagem) deve virar nomes de colunas, enquanto a primeira parte (Mulheres e Homens) vira os valores de genero.
