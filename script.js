@@ -9,15 +9,11 @@ let dados;
 
 fetch("dados.json").then(response => response.json()).then(data => {
 
-    console.log(data);
-
     dados = data.dados;
 
     const sumario_coropletico = data.coropletico;
 
     lucro_preju = data.lucro_preju;
-
-    //console.log(dados.map(d => d["Lucro / Prejuízo Líquido do Exercício"]))
 
     const geojson = {
         type: "FeatureCollection",
@@ -104,8 +100,6 @@ class Mapa {
 
     click_handler(event, d) {
 
-        console.log(d);
-
         this.svg.selectAll("path.uf").classed("ativo", false);
         d3.select(event.target).classed("ativo", true);
 
@@ -119,8 +113,6 @@ class Mapa {
 
         document.querySelector(".container-visao-estado").classList.add("visivel");
         const mini_data = dados.filter(d => d.UF == uf);
-
-        console.log(mini_data);
 
         document.querySelector(".box-nome-estado").textContent = nome_estado;
 
@@ -152,8 +144,6 @@ class Mapa {
 
             const empresas = mini_data.filter(d => d.Setor == setor);
 
-            console.log(empresas);
-
             empresas.forEach(empresa => {
 
                 const el_nome_empresa = document.createElement("li");
@@ -184,7 +174,6 @@ class Mapa {
         this.seletor_coropletico.addEventListener("change", e => {
 
             this.variavel_coropletico = e.target.value;
-            console.log(this.variavel_coropletico);
 
             this.atualiza_cor();
 
@@ -281,9 +270,6 @@ class Mapa {
             valores_legenda = valores_legenda.map(d => Math.round(d,0))
 
         }
-        
-
-        console.log(valores_legenda, cores_legenda);
 
         cores_legenda.forEach( (cor,i) => {
 
@@ -451,8 +437,6 @@ class GraficoBarras {
             .sort( (a,b) => a.localeCompare(b, 'pt-BR')) // usei sugestão copilot aqui
         ;
 
-        console.log(this.setores, this.ufs);
-
     }
 
     prepara_escalas(){
@@ -465,8 +449,6 @@ class GraficoBarras {
         const largura_maxima_grafico = this.w - (2*this.margin); 
         this.largura_bloquinho = //Math.floor(
             largura_maxima_grafico / maximo;//);
-
-        console.log(this.h, this.margin);
 
         this.x = d3.scaleLinear().domain([0,maximo]).range([this.margin, this.w-this.margin]);
         this.y_setor = d3.scaleBand()
@@ -701,8 +683,6 @@ class GraficoQdeLucroPrejuizo {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
 
-        console.log(mini_data);
-
         this.svg.selectAll("rect.lucro-preju").data(mini_data).join("rect")
             .attr("class", d => d.tipo)
             .classed("lucro-preju", true)
@@ -810,7 +790,6 @@ class GraficoLucroPrejuizoSetor {
     monta_escalas() {
 
         const limites_valores = d3.extent(this.dados, d => d.lucro_preju);
-        console.log(limites_valores);
 
         this.x = d3.scaleLinear()
             .domain(
@@ -1031,8 +1010,6 @@ class GraficoSerieHistorica {
             extent[1] =  1e3;
         }
 
-        console.log(extent, mini_data);
-
         this.y.domain(extent);
 
         this.path
@@ -1098,8 +1075,6 @@ class GraficoSerieHistorica {
     }
 
     popula_seletores() {
-
-        console.log(this.setores, this.ufs);
 
         this.setores.forEach(setor => {
 
@@ -1190,8 +1165,6 @@ class GraficoQdeGeneroCor {
         )
 
         this.cores = cores;
-
-        console.log(cores);
 
         const max_pos = d3.max(this.dados, d => d.pos);
         const max_contagem = d3.max(this.dados, d => d.contagem);
@@ -1314,6 +1287,18 @@ class GraficoQdeGeneroCor {
             .duration(500)
             .style("top", d => (this.y(d.pos/d.total) - this.h_(d.contagem/d.total)) + "px")
         ;
+
+        this.container.selectAll("span.rotulo-barras-empilhadas.rotulo-grafico")
+            .data(mini_data)
+            .join("span")
+            .attr("class", d => d.genero)
+            .classed("rotulo-grafico", true)
+            .classed("escondido", d => d.contagem == 0)
+            .html(d => `${d.pct}`)
+            .transition()
+            .duration(500)
+            .style("top", d => (this.y(d.pos/d.total)+ "px"))
+        ;       
 
     }
 
@@ -1482,8 +1467,6 @@ class GraficoLiderancaGenero {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
 
-        console.log(mini_data);
-
         this.svg.selectAll("rect.genero-lideranca").data(mini_data).join("rect")
             .attr("class", d => d.genero)
             .classed("genero-lideranca", true)
@@ -1641,7 +1624,6 @@ function mostra_card_empresa(id) {
     sombra.classList.add("ativo");
 
     const dados_empresa = dados.find(d => d.CNPJ == id);
-    console.log(dados_empresa);
 
     popula_informacoes_empresa(dados_empresa);
 

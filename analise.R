@@ -405,7 +405,7 @@ completo_totais_por_genero_cor <- bind_rows(
   totais_por_genero_cor_todos_setores_todas_ufs
 ) %>%
   spread(genero, contagem) %>% #(1)
-  mutate(Homens_pos = Mulheres, Mulheres_pos = 0) %>%
+  mutate(Homens_pos = Mulheres, Mulheres_pos = 0, Total_agrupamento = Mulheres + Homens) %>%
   rename(Homens_contagem = Homens, Mulheres_contagem = Mulheres) %>%
   pivot_longer(
     cols = c("Homens_pos", "Mulheres_pos", "Homens_contagem", "Mulheres_contagem"),
