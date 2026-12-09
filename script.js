@@ -151,7 +151,7 @@ class Mapa {
                 const el_nome_empresa = document.createElement("li");
                 el_nome_empresa.classList.add("empresa-do-setor");
                 el_nome_empresa.dataset.idEmpresa = empresa.CNPJ;
-                el_nome_empresa.innerHTML = empresa.Estatal;
+                el_nome_empresa.innerHTML = empresa.Sigla + " - " + empresa.Estatal;
                 
                 /*
                 if (empresa["Dependência"] == "DEPENDENTE") {
