@@ -58,8 +58,9 @@ header h1 {
 
 }
 
-.wrapper-quadro-2 a {
+.quadro-texto a {
     color: whitesmoke;
+    font-weight: bold;
 }
 
 .wrapper-quadro-2 p {
