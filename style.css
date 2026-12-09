@@ -35,13 +35,35 @@ header h1 {
     font-weight: normal;
 }
 
-.quadro-1-intro {
+.quadro-texto {
 
     max-width: 600px;
-    padding: 1rem;
+    padding: 1rem 2rem;
     margin: 0 auto;
     line-height: 1.75;
+    margin-bottom: 2rem;
+}
 
+.quadro-texto.quadro-1 {
+
+    background-color: var(--azul-portal);
+    color: white;
+
+}
+
+.wrapper-quadro-2 {
+
+    background-color: #555;
+    color: white;
+
+}
+
+.wrapper-quadro-2 a {
+    color: whitesmoke;
+}
+
+.wrapper-quadro-2 p {
+    font-size: .9rem;
 }
 
 /* BARRA DE CONTROLE */
