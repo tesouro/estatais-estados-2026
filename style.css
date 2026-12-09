@@ -35,6 +35,15 @@ header h1 {
     font-weight: normal;
 }
 
+.quadro-1-intro {
+
+    max-width: 600px;
+    padding: 1rem;
+    margin: 0 auto;
+    line-height: 1.75;
+
+}
+
 /* BARRA DE CONTROLE */
 
 ul.barra-controle {
@@ -70,11 +79,18 @@ button[data-modo].ativo {
 /* CONTAINERS ABAS */
 
 [data-aba-visivel="mapa"] .wrapper-visao-consolidada { display: none; }
+[data-aba-visivel="mapa"] .wrapper-visao-pessoal { display: none; }
+
 [data-aba-visivel="consolidado"] .wrapper-visao-mapa { display: none; }
+[data-aba-visivel="consolidado"] .wrapper-visao-pessoal { display: none; }
+
+[data-aba-visivel="pessoal"] .wrapper-visao-mapa { display: none; }
+[data-aba-visivel="pessoal"] .wrapper-visao-consolidada { display: none; }
 
 /* MAPA */
 
-.wrapper-visao-consolidada {
+.wrapper-visao-consolidada,
+.wrapper-visao-pessoal {
     margin: 2rem;
 }
 
@@ -193,6 +209,7 @@ p.selecao-coropletico {
     stroke-width: 2;
     transition: fill .3s;
 }
+
 
 path.uf:hover, path.uf.ativo {
     stroke: black;

@@ -1709,6 +1709,8 @@ barra_controle.addEventListener("click", e => {
 
         controle_aba.dataset.abaVisivel = modo;
 
+        barra_controle.scrollIntoView({ behavior: "smooth", block: "start"});
+
     }
 
 });

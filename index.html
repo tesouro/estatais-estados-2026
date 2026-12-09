@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panorama das Estatais dos Estados Brasileiros</title>
+    <title>Raio-X das Empresas dos Estados Brasileiros</title>
     <link href="https://fonts.cdnfonts.com/css/rawline" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -13,15 +13,26 @@
 
         <img src="logo-tesouro-nacional.png" alt="Logo do Tesouro Nacional">
 
-        <h1>Panorama das Estatais dos Estados Brasileiros</h1>        
+        <h1>Raio-X das Empresas dos Estados Brasileiros</h1>        
 
     </header>
 
     <main data-aba-visivel="">
 
+        <div class="quadro-1-intro">
+            <p>
+                O Raio-X das Empresas dos Estados Brasileiros apresenta informações sobre as estatais estaduais e distritais, com base nos dados enviados ao Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (Siconfi). Esta edição inclui novos dados e recursos de visualização dinâmica. A atualização e a veracidade das informações são de responsabilidade dos entes federativos, enquanto a STN realiza verificações de consistência e ajustes para aprimorar sua comparabilidade. 
+            </p>
+
+            <p>
+                Em razão das especificidades das empresas estatais, nem todas as subsidiárias possuem dados individualizados disponibilizados no Raio-X. Ainda assim, todas são consideradas nas informações consolidadas apresentadas na página inicial. 
+            </p>
+        </div>
+
         <ul class="barra-controle">
             <li><button data-modo="mapa" class="ativo">Explore as Empresas por Estado</button></li>
             <li><button data-modo="consolidado">Visão consolidada</button></li>
+            <li><button data-modo="pessoal">Dados de Pessoal</button></li>
         </ul>
 
 
@@ -482,8 +493,11 @@
 
                 </div>
             </div>   
-
             
+        </div>  
+        
+        <div class="wrapper-visao-pessoal">
+
             <div class="wrapper-grafico">
 
                 <h2>Quantidade de pessoas empregadas por raça e gênero</h2>
@@ -564,9 +578,9 @@
                     <svg class="grafico-lideranca-genero grafico"></svg>
 
                 </div>
-            </div>
-            
-        </div>            
+            </div>            
+
+        </div>
 
     </main>
 
