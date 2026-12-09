@@ -480,6 +480,8 @@ class GraficoBarras {
 
         this.monitora_seletores();
 
+        this.atualiza_legenda("dep");
+
     }
 
     prepara_listas_categorias() {
@@ -618,8 +620,41 @@ class GraficoBarras {
 
             grafico_barras.atualiza_grafico();
 
+            this.atualiza_legenda(this.modo_grafico_dep_plr);
+
         });        
 
+    }
+
+    atualiza_legenda(modo) {
+
+        if (modo == "dep") {
+
+            this.key1 = "Dependentes";
+            this.key2 = "Não dependentes";
+
+            this.color1 = this.cor_dep;
+            this.color2 = this.cor_ndep;          
+
+        } 
+
+        if (modo == "plr") {
+
+            this.key2 = "Pagaram PLR";
+            this.key1 = "Não pagaram PLR";
+
+            this.color2 = this.cor_plr_sim;
+            this.color1 = this.cor_plr_nao;    
+
+        }
+
+        const legendas = d3.select(".legenda-grafico-barras");
+
+        legendas.select(".key-1").style("background-color", this.color1);
+        legendas.select(".legenda-1").text(this.key1);
+
+        legendas.select(".key-2").style("background-color", this.color2);
+        legendas.select(".legenda-2").text(this.key2);        
 
     }
 
