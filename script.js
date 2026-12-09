@@ -52,6 +52,7 @@ class Mapa {
         this.data = data;
         this.sumario_coropletico = sumario_coropletico;
         this.svg = d3.select(ref);
+        this.tooltip = d3.select(".tooltip-mapa");
 
         const res = 2;
 
@@ -76,6 +77,7 @@ class Mapa {
         this.seletor_coropletico = document.querySelector("[name='variavel-coropletico']");
 
         this.monitora_seletor();
+        this.monitora_tooltip();
         this.atualiza_cor();
 
     }
@@ -380,6 +382,56 @@ class Mapa {
             .attr("x", 25)
             .attr("y", 11)
             .text(d => d.rotulo);
+
+    }
+
+    monitora_tooltip() {
+
+        this.polygons.on("mouseenter", (evento, d) => this.mostra_tooltip(evento, d, "on"));
+        this.polygons.on("mouseleave", (evento, d) => this.mostra_tooltip(evento, d, "off"));
+
+    }
+
+    mostra_tooltip(evento, d, modo) {
+
+        if (modo == "off") this.tooltip.classed("escondido", true);
+
+        else {
+
+            const w_tooltip = +this.tooltip.style("width").slice(0,-2);
+            const h_tooltip = +this.tooltip.style("height").slice(0,-2);
+            const x = evento.clientX + w_tooltip > window.innerWidth ? evento.clientX - w_tooltip : evento.clientX;
+            const y = evento.clientY + h_tooltip > window.innerHeight ? evento.clientY - h_tooltip : evento.clientY;
+
+            this.tooltip
+                .classed("escondido", false)
+                .style("left", x + "px")
+                .style("top", y + "px")
+            ;
+
+            console.log(d);
+
+            this.tooltip.select("[data-tooltip='nome estado']").text(d.properties.name_state);
+
+            const uf = d.properties.abbrev_state;
+
+            const mini_data = this.sumario_coropletico.filter(d => d.UF == uf)[0];
+
+            console.log(mini_data);
+
+            ["lucro_prejuizo", "pl", "receita"].forEach(variable =>  {
+
+                d3.select(`[data-tooltip='${variable}']`)
+                    .classed("valor-negativo", mini_data[variable] < 0)
+                    .text(
+                        formata_para_legenda(mini_data[variable])
+                    );
+            })
+
+            d3.select("[data-tooltip='qde']").text(mini_data.qde);
+            d3.select("[data-tooltip='desp_pessoal']").text( (mini_data.desp_pessoal * 100).toFixed(1) + "%" );
+
+        }
 
     }
 }

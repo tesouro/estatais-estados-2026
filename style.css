@@ -123,6 +123,50 @@ p.selecao-coropletico {
     margin-top: .5rem;
 }
 
+.tooltip-mapa {
+    position: fixed;
+    width: 250px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    background-color: white;
+    padding: .5em;
+    pointer-events: none; /*muito importante para evitar "flicker" na tooltip*/
+    z-index: 2;
+    box-shadow: 2px 2px 2px #333;
+}
+
+.tooltip-mapa h4 {
+    margin: 0;
+    margin-bottom: .5em;
+
+}
+
+.tooltip-mapa .linha-tooltip {
+    font-size: .7em;
+    display: flex;
+    justify-content: space-between;
+}
+
+.nome-variavel {
+    font-weight: bold;
+}
+
+.tooltip-mapa.escondido {
+    display: none;
+}
+
+.tooltip-mapa p {
+    font-size: .7em;
+}
+
+[data-tooltip].valor-negativo {
+    color: firebrick;
+}
+
+[data-tooltip="qde"] {
+    font-weight: bold;
+}
+
 .wrapper-grafico {
     border: 1px solid #333;
     border-radius: 10px;

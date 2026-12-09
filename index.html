@@ -46,6 +46,44 @@
 
             <div class="container-mapa">
 
+                <div class="tooltip-mapa">
+
+                    <h4 data-tooltip="nome estado"></h4>
+
+                    <div class="tabela-tooltip">
+
+                        <p>Possui <span data-tooltip="qde"></span> empresas (clique no mapa para detalhá-las abaixo).</p>
+
+                        <p>Considerando o total dessas empresas:</p>
+
+                        <div class="linha-tooltip">
+                            <span class="nome-variavel">Lucro ou Prejuízo: </span>
+                            <span data-tooltip="lucro_prejuizo"></span>
+                        </div>
+
+                        <div class="linha-tooltip">
+                            <span class="nome-variavel">Patrimônio Líquido: </span>
+                            <span data-tooltip="pl"></span>
+                        </div>                        
+
+                        <div class="linha-tooltip">
+                            <span class="nome-variavel">Receita: </span>
+                            <span data-tooltip="receita"></span>
+                        </div>
+
+                        <div class="linha-tooltip">
+                            <span class="nome-variavel">Despesas com Pessoal: </span>
+                            <span data-tooltip="desp_pessoal"></span>
+                        </div>
+
+
+
+                    </div>
+
+
+
+                </div>
+
                 <svg class="mapa"></svg>
 
                 <div class="legenda-mapa legenda-grafico"></div>
