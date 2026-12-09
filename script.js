@@ -105,7 +105,8 @@ class Mapa {
         this.svg.selectAll("path.uf").classed("ativo", false);
         d3.select(event.target).classed("ativo", true);
 
-        sumario_estado.scrollIntoView({ behavior: "smooth", block: "start"});
+        // no mobile fica estranho
+        //sumario_estado.scrollIntoView({ behavior: "smooth", block: "start"});
 
         this.preenche_box_estado(d.properties.abbrev_state, d.properties.name_state);
 
@@ -400,7 +401,8 @@ class Mapa {
 
             const w_tooltip = +this.tooltip.style("width").slice(0,-2);
             const h_tooltip = +this.tooltip.style("height").slice(0,-2);
-            const x = evento.clientX + w_tooltip > window.innerWidth ? evento.clientX - w_tooltip : evento.clientX;
+            let x = evento.clientX + w_tooltip > window.innerWidth ? evento.clientX - w_tooltip : evento.clientX;
+            if (x < 0 ) x = 10;
             const y = evento.clientY + h_tooltip > window.innerHeight ? evento.clientY - h_tooltip : evento.clientY;
 
             this.tooltip
