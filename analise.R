@@ -269,9 +269,9 @@ choropleth_summaries <- raw_data_pre2 %>%
   )
 
 ggplot(choropleth_summaries, aes(qde)) + geom_histogram(bins = 4)
-ggplot(choropleth_summaries, aes(receita)) + geom_histogram(bins = 5)
+ggplot(choropleth_summaries, aes(receita)) + geom_histogram(bins = 20)
 ggplot(choropleth_summaries, aes(desp_pessoal)) + geom_histogram(bins = 5)
-ggplot(choropleth_summaries, aes(lucro_prejuizo)) + geom_histogram(bins = 4)
+ggplot(choropleth_summaries, aes(lucro_prejuizo)) + geom_histogram(bins = 40)
 ggplot(choropleth_summaries, aes(pl)) + geom_histogram(bins = 5)
 
 ggplot(choropleth_summaries, aes(x = reorder(UF, qde), y = qde)) + geom_col()
