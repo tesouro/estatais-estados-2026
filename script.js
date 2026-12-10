@@ -70,6 +70,10 @@ class Mapa {
                 .fitSize([this.w, this.h], this.data)
             ;
 
+        this.seletor_setor = document.querySelector("select[name='seletor-setor-mapa']");
+        this.popula_seletor_setor();
+        this.monitora_seletor_setor();
+
         this.draw_map();
         this.add_click_interaction();
 
@@ -79,6 +83,42 @@ class Mapa {
         this.monitora_seletor();
         this.monitora_tooltip();
         this.atualiza_cor();
+
+    }
+
+    popula_seletor_setor() {
+
+        const setores = this.sumario_coropletico
+            .map(d => d.Setor)
+            .filter((d, i, a) => a.indexOf(d) == i)
+            .sort()
+        ;
+
+        setores.forEach(setor => {
+
+            const new_option = document.createElement("option");
+            
+            new_option.value = setor;
+            new_option.textContent = setor;
+
+            this.seletor_setor.appendChild(new_option);            
+
+        });
+
+        this.seletor_setor.value = "TODOS OS SETORES";
+        this.setor_atual = "TODOS OS SETORES";
+
+    }
+
+    monitora_seletor_setor() {
+
+        this.seletor_setor.addEventListener("change", e => {
+
+            this.setor_atual = e.target.value;
+
+            this.atualiza_cor();
+
+        })        
 
     }
 
@@ -186,7 +226,13 @@ class Mapa {
 
     atualiza_cor() {
 
-        const valores = this.sumario_coropletico.map(d => d[this.variavel_coropletico]);
+        this.sumario_coropletico_setor = this.sumario_coropletico
+            .filter(d => d.Setor == this.setor_atual)
+        ;
+
+        const valores = this.sumario_coropletico_setor
+            .map(d => d[this.variavel_coropletico])
+        ;
 
         const vlr_min = d3.min(valores);
         const vlr_max = d3.max(valores);
@@ -214,9 +260,11 @@ class Mapa {
 
             const uf = d.properties.abbrev_state;
 
-            const el_array = this.sumario_coropletico.filter(x => x.UF == uf)[0];
+            const el_array = this.sumario_coropletico_setor.filter(x => x.UF == uf)[0];
 
-            if (!el_array) return "gray";
+            console.log(uf, el_array);  
+
+            if (!el_array) return "white";
 
             const valor = el_array[this.variavel_coropletico];
 
@@ -259,7 +307,6 @@ class Mapa {
         } else {
 
             valores_legenda = [...this.cor_negativos.quantiles(), 0, ...this.cor_positivos.quantiles()];
-            console.log(valores_legenda);
             cores_legenda = [...this.cor_negativos.range(), ...this.cor_positivos.range()];
 
         }
@@ -411,15 +458,18 @@ class Mapa {
                 .style("top", y + "px")
             ;
 
-            console.log(d);
-
             this.tooltip.select("[data-tooltip='nome estado']").text(d.properties.name_state);
 
             const uf = d.properties.abbrev_state;
 
-            const mini_data = this.sumario_coropletico.filter(d => d.UF == uf)[0];
+            const mini_data = this.sumario_coropletico_setor.filter(d => d.UF == uf)[0];
 
-            console.log(mini_data);
+            d3.select(".aviso-sem-dados").classed("escondido", mini_data);
+            d3.select(".tabela-tooltip").classed("escondido", !mini_data);
+
+            console.log(uf, mini_data);
+
+            if (!mini_data) { return }
 
             ["lucro_prejuizo", "pl", "receita"].forEach(variable =>  {
 
@@ -430,7 +480,7 @@ class Mapa {
                     );
             })
 
-            d3.select("[data-tooltip='qde']").text(mini_data.qde);
+            d3.select("[data-tooltip='qde']").html(`<strong>${mini_data.qde}</strong> ${(mini_data.qde > 1 ? " empresas" : " empresa")}`);
             d3.select("[data-tooltip='desp_pessoal']").text( (mini_data.desp_pessoal * 100).toFixed(1) + "%" );
 
         }
@@ -1348,8 +1398,6 @@ class GraficoQdeGeneroCor {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
 
-        console.log(mini_data);
-
         if (mini_data.length == 0) {
 
             this.svg
@@ -1376,8 +1424,6 @@ class GraficoQdeGeneroCor {
 
         this.y.domain([0, max_pct]);
         this.h_.domain([0, max_pct]);
-
-        console.log(mini_data);
 
         this.svg.selectAll("rect.cor-genero").data(mini_data).join("rect")
             .attr("class", d => d.genero)

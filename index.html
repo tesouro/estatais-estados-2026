@@ -49,6 +49,7 @@
 
             <h2>Escolha um estado no mapa</h2>
 
+            <p><select name="seletor-setor-mapa" class="seletor-grafico" id=""></select></p>
             
             <p class="selecao-coropletico">Colorir o mapa por 
 
@@ -70,11 +71,13 @@
 
                     <h4 data-tooltip="nome estado"></h4>
 
+                    <p class="aviso-sem-dados escondido">Não possui empresas desse setor.</p>
+
                     <div class="tabela-tooltip">
 
-                        <p>Possui <span data-tooltip="qde"></span> empresas (clique no mapa para detalhá-las abaixo).</p>
+                        <p>Possui <span data-tooltip="qde"></span> (clique no mapa para detalhar abaixo todas as empresas do estado).</p>
 
-                        <p>Considerando o total dessas empresas:</p>
+                        <p>Considerando as empresas desse estado no setor selecionado:</p>
 
                         <div class="linha-tooltip">
                             <span class="nome-variavel">Lucro ou Prejuízo: </span>

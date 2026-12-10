@@ -196,16 +196,16 @@ p.selecao-coropletico {
     display: none;
 }
 
+.escondido {
+    display: none
+}
+
 .tooltip-mapa p {
     font-size: .7em;
 }
 
 [data-tooltip].valor-negativo {
     color: firebrick;
-}
-
-[data-tooltip="qde"] {
-    font-weight: bold;
 }
 
 .wrapper-grafico {
@@ -262,6 +262,11 @@ select.seletor-grafico {
     border-radius: 0 5px 5px 5px;
     max-width: 100%;
 
+}
+
+[name="seletor-setor-mapa"] {
+    display: block;
+    margin: 0 auto;
 }
 
 .container-grafico-barras {
