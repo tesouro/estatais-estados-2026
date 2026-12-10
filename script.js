@@ -1788,6 +1788,7 @@ function esconde_card_empresa() {
     sombra.classList.remove("ativo");
     modal.classList.remove("ativo");  
     body.classList.remove("no-scroll");
+    reseta_lista_empresas();
 
 }
 
