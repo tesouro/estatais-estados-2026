@@ -80,6 +80,7 @@ ul.barra-controle li {
     list-style: none;
     flex: 1 1 50%;
     border: 2px solid var(--azul-portal);
+    display: flex;
 }
 
 button[data-modo] {
@@ -703,10 +704,6 @@ h4[data-card-empresa="Estatal"] {
     button[data-modo] {
         padding: 0;
         font-size: .9rem;
-    }
-
-    ul.barra-controle li {
-        display: flex;
     }
 
 }
