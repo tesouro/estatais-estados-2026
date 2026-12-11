@@ -262,8 +262,6 @@ class Mapa {
 
             const el_array = this.sumario_coropletico_setor.filter(x => x.UF == uf)[0];
 
-            console.log(uf, el_array);  
-
             if (!el_array) return "white";
 
             const valor = el_array[this.variavel_coropletico];
@@ -723,8 +721,12 @@ class GraficoQdeLucroPrejuizo {
 
         this.svg = d3.select("." + ref);
         this.container = d3.select(".container-" + ref);
+        this.wrapper = document.querySelector(".container-" + ref).parentElement;
+    
 
         this.disclaimer_sem_dados = this.container.select(".disclaimer-sem-dados");
+        this.container_tabela_empresas = this.container.select(".wrapper-table-empresas-lucro-prejuizo");
+        this.tabela_empresas = this.container.select("table");
 
         this.seletor_setor = document.querySelector('[name="seletor-setor-lucro-preju"]');
         this.seletor_uf = document.querySelector('[name="seletor-uf-lucro-preju"]');
@@ -845,16 +847,21 @@ class GraficoQdeLucroPrejuizo {
             this.container.selectAll(".texto-legendas-y").transition().duration(500).style("opacity", 1);
         }
 
-        this.svg.selectAll("rect.lucro-preju").data(mini_data).join("rect")
+        this.rects = this.svg.selectAll("rect.lucro-preju").data(mini_data).join("rect")
             .attr("class", d => d.tipo)
             .classed("lucro-preju", true)
             .attr("x", d => this.x(d["Dependencia"]) + this.x.bandwidth() * 0.5)
             .attr("width", this.x.bandwidth() * 0.5)
+        ;
+
+        this.rects
             .transition()
             .duration(500)
             .attr("y", d => this.y(d.h0))
             .attr("height", d => this.h_(d.pct))            
         ;
+
+        this.rects.on("click", (e,d) => this.mostra_tabela(e,d));
 
         this.adiciona_rotulos(mini_data);
 
@@ -876,6 +883,61 @@ class GraficoQdeLucroPrejuizo {
             .duration(500)
             .style("top", d => this.y(d.h0) + "px")
         ;
+
+    }
+
+    mostra_tabela(e,d) {
+
+        e.stopPropagation(); // cortesia do Copilot, isso eu não me liguei.
+
+        this.container_tabela_empresas.classed("escondido", false);
+
+        this.container_tabela_empresas.select("span.table-empresas-indica-lucro-preju").text(d.tipo).classed("lucro", d.tipo == "lucro");
+
+        let texto_dep; 
+        
+        if (d.Dependencia == "TOTAL") texto_dep = ""
+            else if (d.Dependencia == "NÃO DEPENDENTE") texto_dep = " do tipo NÃO DEPENDENTE"
+            else texto_dep = " do tipo DEPENDENTE"
+        ;
+
+        this.container_tabela_empresas.select("span.table-empresas-lucro-preju-dep-ou-ndep").text(texto_dep);
+
+        // mini dados
+
+        let i = 0;
+
+        const mini_data = dados.filter(dado => {
+    
+            const lucro_preju_valor = Number(dado["Lucro / Prejuízo Líquido do Exercício"].replace(",", "."));
+            const lucro_preju = lucro_preju_valor >= 0 ? "lucro" : "preju";
+
+            console.log(d.tipo, lucro_preju, d.tipo == lucro_preju, "\n", 
+                d.Dependencia, dado["Dependência"],  d.Dependencia == "TOTAL" ? true : dado["Dependência"] == d.Dependencia, "\n",
+                d.UF, dado.UF, d.UF == "Todas" ? true : dado.UF == d.UF, "\n",
+                d.Setor, dado.Setor, d.Setor == "Todos" ? true : dado.Setor == d.Setor, "\n"
+            );
+
+            const corresponde = d.tipo == lucro_preju
+                && (d.Dependencia == "TOTAL" || dado["Dependência"] == d.Dependencia)
+                && (d.UF == "Todas" || dado.UF == d.UF)
+                && (d.Setor == "Todos" || dado.Setor == d.Setor);
+
+            if (corresponde) i++;
+
+            return corresponde;
+        });
+
+        console.log(dados, d, mini_data, i);
+
+        this.monitora_wrapper(true);
+
+    }
+
+    esconde_tabela() {
+
+        this.container_tabela_empresas.classed("escondido", true);
+        this.monitora_wrapper(false);
 
     }
 
@@ -923,6 +985,17 @@ class GraficoQdeLucroPrejuizo {
 
     }
 
+    monitora_wrapper(on) {
+
+        this.wrapperClickHandler ??= e => {
+            const tabela = this.container_tabela_empresas.node();
+            if (tabela && tabela.contains(e.target)) return;
+            this.esconde_tabela(e);
+        };
+
+        if (on) this.wrapper.addEventListener("click", this.wrapperClickHandler);
+        else this.wrapper.removeEventListener("click", this.wrapperClickHandler);
+    }
 }
 
 class GraficoLucroPrejuizoSetor {

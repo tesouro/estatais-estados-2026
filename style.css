@@ -348,6 +348,30 @@ p.texto-legendas-x {
     max-width: 100%;
 }
 
+.wrapper-table-empresas-lucro-prejuizo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 2px solid #333;
+    opacity: .9;
+    background-color: snow;
+    z-index: 2;
+    padding: .5rem;
+}
+
+span.table-empresas-indica-lucro-preju {
+    background-color: firebrick;
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 2px;
+}
+
+span.table-empresas-indica-lucro-preju.lucro {
+    background-color: steelblue;
+}
+
 /*.container-grafico-conta-lucro-preju*/ 
 span.rotulo-grafico {
     position: absolute;
