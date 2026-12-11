@@ -459,6 +459,11 @@ circle.pontos-sh {
     fill: firebrick;
 }
 
+circle.pontos-sh:hover {
+    stroke: black;
+    stroke-width: 2px;
+}
+
 circle.pontos-sh.lucro {
     fill: steelblue;
 }
@@ -491,6 +496,32 @@ p.rotulo-unidade {
 
 p.rotulo-unidade.disclaimer {
     transform: translate(0,0);
+}
+
+p.rotulo-tooltip {
+    position: absolute;
+    width: fit-content;
+    padding: 5px;
+    font-size: .8rem;
+    margin: 0;
+    pointer-events: none;
+    transition: opacity .1s;
+    transform: translate(0, -100%);
+    background-color: snow;
+    border: 1px solid #333;
+    border-radius: 5px;
+}
+
+span.rotulo-tooltip-valor {
+    color: firebrick;
+}
+
+span.rotulo-tooltip-valor.lucro {
+    color: steelblue;
+}
+
+p.rotulo-tooltip.invisivel {
+    opacity: 0;
 }
 
 /*BOX LISTA EMPRESAS */

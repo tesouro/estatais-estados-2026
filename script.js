@@ -1058,6 +1058,7 @@ class GraficoSerieHistorica {
         this.seletor_uf = document.querySelector(`[name="seletor-uf-${ref}"]`);
 
         this.rotulo_unidade = this.container.select(".rotulo-unidade");
+        this.tooltip = this.container.select(".rotulo-tooltip");
 
         this.w = +this.svg.style("width").slice(0,-2);
         this.h = +this.svg.style("height").slice(0,-2);
@@ -1189,6 +1190,9 @@ class GraficoSerieHistorica {
         this.circulos = this.svg.selectAll("circle.pontos-sh").data(mini_data).join("circle")
             .classed("pontos-sh", true)
             .classed("lucro", d => d[this.variavel_atual] > 0)
+        ;
+
+        this.circulos
             .transition()
             .duration(500)
             .delay( (d,i) => i * 50)
@@ -1196,6 +1200,13 @@ class GraficoSerieHistorica {
             .attr("cy", d => this.y(d[this.variavel_atual]))
             .attr("r", 6)
         ;
+
+        this.circulos
+            .on("mouseenter", (e, d) => this.mostra_tooltip(e, d))
+        ;
+        this.circulos
+            .on("mouseleave", (e, d) => this.esconde_tooltip(e, d))
+        ;        
 
         this.eixo_horizontal
             .transition()
@@ -1237,6 +1248,25 @@ class GraficoSerieHistorica {
             .style("top", d => this.y(d.h0) + "px")
         ;
 
+    }
+
+    mostra_tooltip(e, d) {
+
+        this.tooltip.classed("invisivel", false);
+        this.tooltip.select(".rotulo-tooltip-ano").text(d.ano);
+        this.tooltip.select(".rotulo-tooltip-valor").text(formata_para_legenda(d[this.variavel_atual])).classed("lucro", d[this.variavel_atual] > 0);
+
+        const w_tooltip = +this.tooltip.style("width").slice(0,-2);
+
+        this.tooltip
+            .style("left", ( (this.x(d.ano) + this.x.bandwidth() * 0.5 + 6 + w_tooltip) > this.w ? (this.x(d.ano) + this.x.bandwidth() * 0.5 + 6 - w_tooltip) : (this.x(d.ano) + this.x.bandwidth() * 0.5 + 6) ) + "px")
+            .style("top", (this.y(d[this.variavel_atual]) - 6) + "px")
+        ;
+
+    }
+
+    esconde_tooltip() {
+        this.tooltip.classed("invisivel", true);
     }
 
     popula_seletores() {
