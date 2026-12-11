@@ -724,6 +724,8 @@ class GraficoQdeLucroPrejuizo {
         this.svg = d3.select("." + ref);
         this.container = d3.select(".container-" + ref);
 
+        this.disclaimer_sem_dados = this.container.select(".disclaimer-sem-dados");
+
         this.seletor_setor = document.querySelector('[name="seletor-setor-lucro-preju"]');
         this.seletor_uf = document.querySelector('[name="seletor-uf-lucro-preju"]');
 
@@ -825,6 +827,23 @@ class GraficoQdeLucroPrejuizo {
     atualiza_grafico() {
 
         const mini_data = this.dados.filter(d => d.UF == this.uf_atual && d["Setor"] == this.setor_atual);
+
+        console.log(mini_data);
+
+        if (mini_data.length == 0) {
+
+            this.svg.transition().duration(500).style("opacity", 0);
+            this.disclaimer_sem_dados.classed("escondido", false);
+            this.container.selectAll(".texto-legendas-y").transition().duration(500).style("opacity", 0)
+            this.container.selectAll(".rotulo-grafico").classed("escondido", true);
+            return;
+
+        } else {
+
+            this.svg.transition().duration(500).style("opacity", 1);
+            this.disclaimer_sem_dados.classed("escondido", true);
+            this.container.selectAll(".texto-legendas-y").transition().duration(500).style("opacity", 1);
+        }
 
         this.svg.selectAll("rect.lucro-preju").data(mini_data).join("rect")
             .attr("class", d => d.tipo)
@@ -1167,7 +1186,7 @@ class GraficoSerieHistorica {
             .attr("stroke-width", "2px")       
         ;
 
-        this.svg.selectAll("circle.pontos-sh").data(mini_data).join("circle")
+        this.circulos = this.svg.selectAll("circle.pontos-sh").data(mini_data).join("circle")
             .classed("pontos-sh", true)
             .classed("lucro", d => d[this.variavel_atual] > 0)
             .transition()
