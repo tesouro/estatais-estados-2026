@@ -200,15 +200,21 @@ dados_lucro_preju <- raw_data_pre2 %>%
   )
 
 dados_lucro_preju_total_UF <- dados_lucro_preju %>%
-  count(UF, Dependência, lucro_preju) %>%
+  group_by(UF, Dependência, lucro_preju) %>%
+  summarise(n = sum(n)) %>%
+  ungroup() %>%
   mutate(Setor = "Todos")
 
 dados_lucro_preju_total_Setor <- dados_lucro_preju %>%
-  count(Setor, Dependência, lucro_preju) %>%
+  group_by(Setor, Dependência, lucro_preju) %>%
+  summarise(n = sum(n)) %>%
+  ungroup() %>%
   mutate(UF = "Todas")
 
 dados_lucro_preju_total <- dados_lucro_preju %>%
-  count(Dependência, lucro_preju) %>%
+  group_by(Dependência, lucro_preju) %>%
+  summarise(n = sum(n)) %>%
+  ungroup() %>%
   mutate(
     UF = "Todas",
     Setor = "Todos"
