@@ -726,7 +726,8 @@ class GraficoQdeLucroPrejuizo {
 
         this.disclaimer_sem_dados = this.container.select(".disclaimer-sem-dados");
         this.container_tabela_empresas = this.container.select(".wrapper-table-empresas-lucro-prejuizo");
-        this.tabela_empresas = this.container.select("table");
+        this.tabela_empresas = document.querySelector(".wrapper-table-empresas-lucro-prejuizo table");
+        this.button_fechar_tabela = this.container_tabela_empresas.node().querySelector("button.fechar-tabela-empresas");
 
         this.seletor_setor = document.querySelector('[name="seletor-setor-lucro-preju"]');
         this.seletor_uf = document.querySelector('[name="seletor-uf-lucro-preju"]');
@@ -746,6 +747,7 @@ class GraficoQdeLucroPrejuizo {
 
         this.popula_seletores();
         this.monitora_seletores();
+        this.monitora_botao_fechar_tabela();
 
     }
 
@@ -892,7 +894,7 @@ class GraficoQdeLucroPrejuizo {
 
         this.container_tabela_empresas.classed("escondido", false);
 
-        this.container_tabela_empresas.select("span.table-empresas-indica-lucro-preju").text(d.tipo).classed("lucro", d.tipo == "lucro");
+        this.container_tabela_empresas.select("span.table-empresas-indica-lucro-preju").text(d.tipo == "preju" ? "prejuízo" : d.tipo).classed("lucro", d.tipo == "lucro");
 
         let texto_dep; 
         
@@ -912,11 +914,11 @@ class GraficoQdeLucroPrejuizo {
             const lucro_preju_valor = Number(dado["Lucro / Prejuízo Líquido do Exercício"].replace(",", "."));
             const lucro_preju = lucro_preju_valor >= 0 ? "lucro" : "preju";
 
-            console.log(d.tipo, lucro_preju, d.tipo == lucro_preju, "\n", 
+/*             console.log(d.tipo, lucro_preju, d.tipo == lucro_preju, "\n", 
                 d.Dependencia, dado["Dependência"],  d.Dependencia == "TOTAL" ? true : dado["Dependência"] == d.Dependencia, "\n",
                 d.UF, dado.UF, d.UF == "Todas" ? true : dado.UF == d.UF, "\n",
                 d.Setor, dado.Setor, d.Setor == "Todos" ? true : dado.Setor == d.Setor, "\n"
-            );
+            ); */
 
             const corresponde = d.tipo == lucro_preju
                 && (d.Dependencia == "TOTAL" || dado["Dependência"] == d.Dependencia)
@@ -928,7 +930,35 @@ class GraficoQdeLucroPrejuizo {
             return corresponde;
         });
 
-        console.log(dados, d, mini_data, i);
+        const tbody = this.tabela_empresas.querySelector("tbody");
+        tbody.innerHTML = "";
+
+        mini_data.forEach(row => {
+
+            const new_table_row = document.createElement("tr")
+            const new_th = document.createElement("th");
+            new_th.scope = "row";
+            new_th.textContent = row.Estatal;
+
+            const new_td_dep = document.createElement("td");
+            new_td_dep.textContent = row["Dependência"];
+
+            const new_td_lucro = document.createElement("td");
+            const lucro = Number(row["Lucro / Prejuízo Líquido do Exercício"].replace(",", "."));
+            new_td_lucro.textContent = formata_valor_brasileiro(lucro);
+            if (lucro >= 0) new_td_lucro.classList.add("lucro");
+            new_td_lucro.classList.add("valor");
+
+            new_table_row.appendChild(new_th);
+            new_table_row.appendChild(new_td_dep);
+            new_table_row.appendChild(new_td_lucro);
+
+            tbody.appendChild(new_table_row);
+
+
+        })
+
+
 
         this.monitora_wrapper(true);
 
@@ -987,6 +1017,8 @@ class GraficoQdeLucroPrejuizo {
 
     monitora_wrapper(on) {
 
+        console.log("monitorando", on);
+
         this.wrapperClickHandler ??= e => {
             const tabela = this.container_tabela_empresas.node();
             if (tabela && tabela.contains(e.target)) return;
@@ -995,6 +1027,17 @@ class GraficoQdeLucroPrejuizo {
 
         if (on) this.wrapper.addEventListener("click", this.wrapperClickHandler);
         else this.wrapper.removeEventListener("click", this.wrapperClickHandler);
+    }
+
+    monitora_botao_fechar_tabela() {
+
+        this.button_fechar_tabela.addEventListener("click", e => {
+
+            e.stopPropagation();
+            this.esconde_tabela();
+
+        });
+
     }
 }
 

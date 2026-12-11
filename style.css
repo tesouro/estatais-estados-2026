@@ -292,6 +292,13 @@ rect.lucro {
     fill: dodgerblue;
 }
 
+svg.grafico-conta-lucro-preju rect.lucro-preju:hover {
+
+    stroke: black;
+    stroke-width: 2;
+
+}
+
 .legenda-grafico {
     display: flex;
     flex-direction: row;
@@ -355,10 +362,63 @@ p.texto-legendas-x {
     right: 0;
     bottom: 0;
     border: 2px solid #333;
-    opacity: .9;
+    opacity: .95;
     background-color: snow;
     z-index: 2;
     padding: .5rem;
+    height: 100%;
+    overflow-y: scroll;
+}
+
+.wrapper-table-empresas-lucro-prejuizo h5 {
+    margin-right: 3rem;
+}
+
+button.fechar-tabela-empresas {
+
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-weight: bold;
+    background-color: transparent;
+    border: none;
+    font-size: 2rem;
+    transition: transform .5s;
+
+}
+
+button.fechar-tabela-empresas:hover {
+    transform: rotate(180deg);
+}
+
+.wrapper-table-empresas-lucro-prejuizo table {
+    font-size: .6rem;
+    text-align: left;
+    border-collapse: collapse;
+}
+
+.wrapper-table-empresas-lucro-prejuizo table thead th {
+    border-bottom: 1px solid #333;
+}
+
+.wrapper-table-empresas-lucro-prejuizo tbody td.valor,
+.wrapper-table-empresas-lucro-prejuizo thead th.coluna-valor {
+
+    text-align: right;
+
+}
+
+.wrapper-table-empresas-lucro-prejuizo tbody td.valor {
+    color: firebrick;
+}
+
+.wrapper-table-empresas-lucro-prejuizo tbody td.valor.lucro {
+    color: steelblue;
+}
+
+.wrapper-table-empresas-lucro-prejuizo tbody th {
+    width: 60%;
+    font-weight: normal;
 }
 
 span.table-empresas-indica-lucro-preju {
