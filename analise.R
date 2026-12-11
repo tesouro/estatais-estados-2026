@@ -243,7 +243,7 @@ lucro_preju <- bind_rows(
 
 # coroplético -------------------------------------------------------------
 
-choropleth_summaries <- raw_data_pre2 %>%
+choropleth_summaries_por_setor <- raw_data_pre2 %>%
   mutate(
     across(
       c(
@@ -257,6 +257,31 @@ choropleth_summaries <- raw_data_pre2 %>%
       ~ as.numeric(str_replace(.x, ",", "."))
     )
   ) %>%
+  group_by(UF, Setor) %>%
+  summarize(
+    qde = n(),
+    receita = sum(`Receita Líquida Operacional`),
+    desp_pessoal = sum(`Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`) / sum(`Despesa Total (por competência)`),
+    lucro_prejuizo = sum(`Lucro / Prejuízo Líquido do Exercício`),
+    invest = sum(`Investimento (por competência)`),
+    pl = sum(`Patrimônio Líquido`)
+  ) %>%
+  ungroup()
+
+choropleth_summaries_todos_setores <- raw_data_pre2 %>%
+  mutate(
+    across(
+      c(
+        `Receita Líquida Operacional`,
+        `Despesa com Pessoal, incluindo temporários e terceirizados (por competência)`,
+        `Despesa Total (por competência)`,
+        `Lucro / Prejuízo Líquido do Exercício`,
+        `Investimento (por competência)`,
+        `Patrimônio Líquido`
+      ),
+      ~ as.numeric(str_replace(.x, ",", "."))
+    )
+  ) %>%
   group_by(UF) %>%
   summarize(
     qde = n(),
@@ -265,8 +290,14 @@ choropleth_summaries <- raw_data_pre2 %>%
     lucro_prejuizo = sum(`Lucro / Prejuízo Líquido do Exercício`),
     invest = sum(`Investimento (por competência)`),
     pl = sum(`Patrimônio Líquido`)
-    
-  )
+  ) %>%
+  ungroup() %>%
+  mutate(Setor = "TODOS OS SETORES")
+
+choropleth_summaries <- bind_rows(
+  choropleth_summaries_por_setor,
+  choropleth_summaries_todos_setores
+)  
 
 ggplot(choropleth_summaries, aes(qde)) + geom_histogram(bins = 4)
 ggplot(choropleth_summaries, aes(receita)) + geom_histogram(bins = 20)
