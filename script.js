@@ -97,7 +97,7 @@ class Mapa {
         setores.forEach(setor => {
 
             if (setor == "TODOS OS SETORES") return;
-            
+
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -637,13 +637,47 @@ class GraficoBarras {
         const key = modo == "setor" ? "setores" : "ufs";
         const variavel = modo == "setor" ? "Setor" : "UF";
 
+        const props = {
+            "dep" : {
+                "p1" : "DEPENDENTE",
+                "p2" : "NÃO DEPENDENTE"
+            },
+            "plr" : {
+                "p2" : "SIM",
+                "p1" : "NÃO"
+            }
+        }
+
+        const textos = {
+            "dep" : {
+                "t1" : "DEP.: ",
+                "t2" : "NÃO DEP.: "
+            },
+            "plr" : {
+                "t2" : "PAGOU PLR: ",
+                "t1" : "NÃO PAGOU PLR: "
+            }            
+        }
+
+        const p1 = props[this.modo_grafico_dep_plr].p1;
+        const p2 = props[this.modo_grafico_dep_plr].p2;
+
+        const t1 = textos[this.modo_grafico_dep_plr].t1;
+        const t2 = textos[this.modo_grafico_dep_plr].t2;
+
+        const color1 = this.cor[this.modo_grafico_dep_plr][p1];
+        const color2 = this.cor[this.modo_grafico_dep_plr][p2];
+
         this.rotulos = this.container.selectAll("span.rotulo")
             .data(this.categorias[modo])
             .join("span")
             .classed("rotulo", true)
             .style("left", this.x(1) + "px")
             .style("top", d => (this["y_" + modo](d[variavel])) + "px")
-            .text(d => d[variavel] + ": " + d["n_" + modo])
+            .html(d => 
+                d[variavel] + ": " + d["n_" + modo] + 
+                " (<span style='color:" + color1 + "'>" + t1 + d[p1] + "</span>, <span style='color: " + color2 + "'>" + t2 + d[p2] + "</span>)"
+            )
             .style("opacity", 0)
             .transition()
             .duration(1000)
@@ -669,6 +703,7 @@ class GraficoBarras {
             this.modo_grafico_dep_plr = e.target.value;
 
             grafico_barras.atualiza_grafico();
+            grafico_barras.mostra_rotulos(this.modo_grafico_setor_uf);
 
             this.atualiza_legenda(this.modo_grafico_dep_plr);
 
