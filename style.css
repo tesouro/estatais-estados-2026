@@ -104,6 +104,31 @@ header h1 {
 
 }
 
+nav.links-versoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: center;
+}
+
+nav.links-versoes a {
+
+    width: 150px;
+    text-align: center;
+    padding: .5rem;
+    border: 1px solid white;
+    text-decoration: none;
+    font-weight: normal;
+    font-size: .9rem;
+
+}
+
+nav.links-versoes a:hover {
+    background-color: white;
+    color: #555;
+}
+
+
 .quadro-texto a {
     color: whitesmoke;
     font-weight: bold;
@@ -760,7 +785,8 @@ ul.box-container-empresas-setor li.empresa-do-setor:hover {
 
 #card-empresa {
 
-    margin: 1rem;
+    margin: 1rem auto;
+    max-width: 1200px;
     border: 2px solid black;
     border-radius: 5px;
     padding: .5rem;
@@ -863,7 +889,6 @@ h4[data-card-empresa="Estatal"] {
     margin-left: 10px;
 }
 
-
 @media screen and (max-width: 500px) {
 
     .wrapper-seletores-graficos {
@@ -885,3 +910,5 @@ h4[data-card-empresa="Estatal"] {
     }
 
 }
+
+

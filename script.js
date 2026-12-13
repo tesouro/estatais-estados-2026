@@ -61,6 +61,10 @@ class Mapa {
         this.w = res*this.svg.style("width").slice(0,-2);
         this.h = res*this.svg.style("height").slice(0,-2);
 
+        const svgRect = this.svg.node().getBoundingClientRect();
+        this.x0 = svgRect.left + window.scrollX;
+        this.y0 = svgRect.top + window.scrollY;
+
         this.svg.attr("viewBox", `0 0 ${this.w} ${this.h}`);
         this.svg.attr("width", this.w);
         this.svg.attr("height", this.h);
