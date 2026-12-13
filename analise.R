@@ -9,7 +9,8 @@ raw_data_pre <- readxl::read_excel("quadro_estatais_2026.xlsx", sheet = "Dados 2
 
 raw_data_pre2 <- raw_data_pre %>% filter(!is.na(UF)) %>%
   mutate(Setor = str_squish(Setor)) %>%
-  distinct()
+  distinct() %>%
+  mutate(Rentabilidade = ifelse(is.na(Rentabilidade), 0, Rentabilidade))
 
 duplicados_nomes <- raw_data_pre2 %>% count(Estatal) %>% filter(n > 1) %>% pull(Estatal)
 
