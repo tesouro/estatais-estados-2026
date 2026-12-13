@@ -35,6 +35,44 @@ header h1 {
     font-weight: normal;
 }
 
+.wrapper-abertura {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.numero-grandao {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background-color: white;
+    padding: 2rem;
+    border: 1px solid var(--azul-portal);
+    box-shadow: 2px 2px 2px var(--azul-portal);
+}
+
+.qde-total-empresas {
+    font-size: 5rem;
+    font-weight: bold;
+}
+
+.qde-total-empresas-texto {
+    width: 300px;
+    text-align: center;
+    font-size: 1.5rem;
+}
+
+.qde-total-empresas-texto strong {
+    display: block;
+    font-size: 2rem;
+}
+
+.numero-grandao p {
+    margin: 0;
+}
+
 .quadro-texto {
 
     max-width: 600px;
@@ -42,12 +80,14 @@ header h1 {
     margin: 0 auto;
     line-height: 1.75;
     margin-bottom: 2rem;
+    background-color: var(--azul-portal);
+    color: white;
 }
 
 .quadro-texto.quadro-1 {
 
-    background-color: var(--azul-portal);
-    color: white;
+    margin: 0;
+    box-shadow: 2px 2px 2px var(--azul-portal);
 
 }
 
@@ -55,6 +95,12 @@ header h1 {
 
     background-color: #555;
     color: white;
+
+}
+
+.quadro-texto.quadro-2 {
+
+    background-color: transparent;
 
 }
 
@@ -79,7 +125,7 @@ ul.barra-controle {
 ul.barra-controle li {
     list-style: none;
     flex: 1 1 50%;
-    border: 2px solid var(--azul-portal);
+    border: 2px solid #333; /*var(--azul-portal);*/
     display: flex;
 }
 
@@ -96,7 +142,7 @@ button[data-modo] {
 
 button[data-modo].ativo {
     border-color: white;
-    background-color: var(--azul-portal);
+    background-color: #333; /*var(--azul-portal);*/
     color: white;
 }
 

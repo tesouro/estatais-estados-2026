@@ -11,6 +11,8 @@ fetch("dados.json").then(response => response.json()).then(data => {
 
     dados = data.dados;
 
+    d3.select(".qde-total-empresas").text(dados.length);
+
     const sumario_coropletico = data.coropletico;
 
     lucro_preju = data.lucro_preju;
