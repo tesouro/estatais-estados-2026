@@ -96,6 +96,8 @@ class Mapa {
 
         setores.forEach(setor => {
 
+            if (setor == "TODOS OS SETORES") return;
+            
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -975,6 +977,8 @@ class GraficoQdeLucroPrejuizo {
 
         this.setores.forEach(setor => {
 
+            if (setor === "Todos") return;
+
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -985,6 +989,8 @@ class GraficoQdeLucroPrejuizo {
         });
 
         this.ufs.forEach(uf => {
+
+            if (uf == "Todas") return;
 
             const new_option = document.createElement("option");
             
@@ -1389,6 +1395,8 @@ class GraficoSerieHistorica {
 
         this.setores.forEach(setor => {
 
+            if (setor === "Todos") return;
+
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -1399,6 +1407,8 @@ class GraficoSerieHistorica {
         });
 
         this.ufs.forEach(uf => {
+
+            if (uf == "Todas") return;
 
             const new_option = document.createElement("option");
             
@@ -1641,6 +1651,8 @@ class GraficoQdeGeneroCor {
 
         this.setores.forEach(setor => {
 
+            if (setor === "Todos") return;
+
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -1651,6 +1663,8 @@ class GraficoQdeGeneroCor {
         });
 
         this.ufs.forEach(uf => {
+
+            if (uf == "Todas") return;
 
             const new_option = document.createElement("option");
             
@@ -1865,6 +1879,8 @@ class GraficoLiderancaGenero {
 
         this.setores.forEach(setor => {
 
+            if (setor === "Todos") return;
+
             const new_option = document.createElement("option");
             
             new_option.value = setor;
@@ -1875,6 +1891,8 @@ class GraficoLiderancaGenero {
         });
 
         this.ufs.forEach(uf => {
+
+            if (uf == "Todas") return;
 
             const new_option = document.createElement("option");
             
