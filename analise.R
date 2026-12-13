@@ -140,8 +140,6 @@ data_com_posicoes_dep <- raw_data_pre2 %>%
 ggplot(data_com_posicoes_dep) + geom_rect(aes(y = UF, x = pos_uf_dep, fill = Dependência), width = 0.8, height = 0.8)
 ggplot(data_com_posicoes_dep) + geom_rect(aes(y = Setor, x = pos_setor_dep, fill = Dependência), width = 0.8, height = 0.8)
 
-
-
 # quantidades por uf, setor e pgto Plr ------------------------------------
 
 data_com_posicoes_plr <- raw_data_pre2 %>%
@@ -159,8 +157,6 @@ data_com_posicoes_plr <- raw_data_pre2 %>%
 ggplot(data_com_posicoes_plr) + geom_rect(aes(y = UF, x = pos_uf_plr, fill = PLR), width = 0.8, height = 0.8)
 ggplot(data_com_posicoes_plr) + geom_rect(aes(y = Setor, x = pos_setor_plr, fill = PLR), width = 0.8, height = 0.8)
 
-
-
 # quantidades com posicoes, plr e dep -------------------------------------
 
 data_com_posicoes_plr_sintese <- data_com_posicoes_plr %>%
@@ -171,6 +167,35 @@ data_com_posicoes <- data_com_posicoes_dep %>%
   left_join(data_com_posicoes_plr_sintese)
 
 data_com_posicoes %>% count(Estatal) %>% filter(n > 1)
+
+
+# quantidades gerais para labels ------------------------------------------
+
+qde_dep_por_uf <- raw_data_pre2 %>%
+  count(UF, Dependência) %>%
+  pivot_wider(names_from = `Dependência`, values_from = n, values_fill = 0)
+
+qde_plr_por_uf <- raw_data_pre2 %>%
+  count(UF, `Foi Distribuído PLR ou RVA no exercício`) %>%
+  rename(PLR = `Foi Distribuído PLR ou RVA no exercício`) %>%
+  pivot_wider(names_from = PLR, values_from = n, values_fill = 0)
+
+qde_por_uf <- ranking_uf %>%
+  left_join(qde_plr_por_uf) %>% 
+  left_join(qde_dep_por_uf)
+
+qde_dep_por_setor <- raw_data_pre2 %>%
+  count(Setor, Dependência) %>%
+  pivot_wider(names_from = `Dependência`, values_from = n, values_fill = 0)
+
+qde_plr_por_setor <- raw_data_pre2 %>%
+  count(Setor, `Foi Distribuído PLR ou RVA no exercício`) %>%
+  rename(PLR = `Foi Distribuído PLR ou RVA no exercício`) %>%
+  pivot_wider(names_from = PLR, values_from = n, values_fill = 0)
+
+qde_por_setor <- ranking_setores %>%
+  left_join(qde_plr_por_setor) %>% 
+  left_join(qde_dep_por_setor)
 
 
 # mapa --------------------------------------------------------------------
@@ -605,9 +630,10 @@ dados_lideranca_preparados <- bind_rows(
 output <- list(
   mapa = mapa_ufs_simp_digitos,
   dados = data_com_posicoes,
+  qde = qde,
   categorias = list(
-    setor = ranking_setores,
-    uf = ranking_uf
+    setor = qde_por_setor,
+    uf = qde_por_uf
   ),
   lucro_preju = lucro_preju,
   coropletico = choropleth_summaries,
