@@ -761,7 +761,9 @@ class GraficoQdeLucroPrejuizo {
         this.wrapper = document.querySelector(".container-" + ref).parentElement;
     
 
-        this.disclaimer_sem_dados = this.container.select(".disclaimer-sem-dados");
+        this.aviso_clique = d3.select(".aviso-clique-qde-empresas");
+        this.aviso_sem_dados = d3.select(".aviso-sem-dados-qde-empresas");
+
         this.container_tabela_empresas = this.container.select(".wrapper-table-empresas-lucro-prejuizo");
         this.tabela_empresas = document.querySelector(".wrapper-table-empresas-lucro-prejuizo table");
         this.button_fechar_tabela = this.container_tabela_empresas.node().querySelector("button.fechar-tabela-empresas");
@@ -874,7 +876,8 @@ class GraficoQdeLucroPrejuizo {
         if (mini_data.length == 0) {
 
             this.svg.transition().duration(500).style("opacity", 0);
-            this.disclaimer_sem_dados.classed("escondido", false);
+            this.aviso_sem_dados.classed("escondido", false);
+            this.aviso_clique.classed("escondido", true);
             this.container.selectAll(".texto-legendas-y").transition().duration(500).style("opacity", 0)
             this.container.selectAll(".rotulo-grafico").classed("escondido", true);
             return;
@@ -882,7 +885,8 @@ class GraficoQdeLucroPrejuizo {
         } else {
 
             this.svg.transition().duration(500).style("opacity", 1);
-            this.disclaimer_sem_dados.classed("escondido", true);
+            this.aviso_sem_dados.classed("escondido", true);
+            this.aviso_clique.classed("escondido", false);
             this.container.selectAll(".texto-legendas-y").transition().duration(500).style("opacity", 1);
         }
 
@@ -928,6 +932,8 @@ class GraficoQdeLucroPrejuizo {
     mostra_tabela(e,d) {
 
         e.stopPropagation(); // cortesia do Copilot, isso eu não me liguei.
+
+        this.aviso_clique.classed("invisivel", true);
 
         this.container_tabela_empresas.classed("escondido", false);
 
@@ -1003,6 +1009,7 @@ class GraficoQdeLucroPrejuizo {
 
     esconde_tabela() {
 
+        this.aviso_clique.classed("invisivel", false);
         this.container_tabela_empresas.classed("escondido", true);
         this.monitora_wrapper(false);
 

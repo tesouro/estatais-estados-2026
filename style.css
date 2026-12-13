@@ -444,6 +444,18 @@ span.rotulo-grafico.escondido {
     display: none;
 }
 
+.disclaimer-sem-dados-qde-empresas {
+    text-align: center;
+}
+
+.aviso-clique-qde-empresas {
+    transition: opacity .4s;
+}
+
+.aviso-clique-qde-empresas.invisivel {
+    opacity: 0;
+}
+
 /* Gráfico Lucro Preju Setor */
 
 .container-grafico-lucro-preju-setor {
